@@ -7,6 +7,9 @@ create table if not exists public.scores (
   primary key (mode, initials)
 );
 alter table public.scores enable row level security;
+-- newer projects don't expose new tables to the public key automatically
+grant usage on schema public to anon, authenticated;
+grant select on public.scores to anon, authenticated;
 drop policy if exists "anyone can read scores" on public.scores;
 create policy "anyone can read scores" on public.scores for select to anon, authenticated using (true);
 
