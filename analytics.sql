@@ -25,7 +25,7 @@ grant insert on public.events to anon, authenticated;
 
 create or replace function public.squarit_stats(p_key text, p_days integer default 30)
 returns json language plpgsql security definer set search_path = public as $$
-declare since timestamptz := now() - make_interval(days => greatest(1, least(coalesce(p_days,30), 3650))); r json;
+declare since timestamptz := now() - make_interval(days => greatest(1, least(coalesce(p_days,30), 3650))); res json;
 begin
   if encode(sha256(convert_to(coalesce(p_key,''),'UTF8')),'hex') <> 'bc310f3c584b6468e22f2facbe33fdc06e68a7ca301f9a11b52feee8a05c13c3' then
     raise exception 'wrong passphrase';
@@ -73,8 +73,8 @@ begin
               where ev='game' and mode='clash' and extra ? 'win' and at >= since group by 1) a),
     'recent', (select coalesce(json_agg(r), '[]'::json) from (select at, left(pid,6) pid, mode, result, score, dur, plat, dev
               from public.events where ev='game' order by at desc limit 25) r)
-  ) into r;
-  return r;
+  ) into res;
+  return res;
 end $$;
 revoke all on function public.squarit_stats(text, integer) from public;
 grant execute on function public.squarit_stats(text, integer) to anon, authenticated;
