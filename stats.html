@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SQUARIT Player Stats</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root{--bg:#07071a;--panel:#12122e;--panel2:#181840;--line:#2a2a5a;--fg:#ececff;--muted:#9a9ac8;--gold:#ffd24d;--orange:#ff9a3c;--red:#ff4a5a;--green:#4dd26a;--blue:#3aa0ff;--purple:#b070ff;--cyan:#4fe0ff;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 600px at 70% -10%,#1d1650 0,transparent 60%),var(--bg);color:var(--fg);font:500 15px/1.45 Rajdhani,system-ui,sans-serif;min-height:100vh}
+.wrap{max-width:1240px;margin:0 auto;padding:22px max(16px,env(safe-area-inset-left,0px)) 60px max(16px,env(safe-area-inset-right,0px))}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px;margin-bottom:18px}
+h1{margin:0;font:900 clamp(1.3rem,3vw,1.9rem)/1 Orbitron,sans-serif;letter-spacing:.04em}
+h1 .s{color:#fff}h1 .it{background:linear-gradient(#ffe27a,#ff9a1a);-webkit-background-clip:text;background-clip:text;color:transparent}
+h1 small{display:block;font:600 .9rem/1.4 Rajdhani,sans-serif;color:var(--muted);letter-spacing:.02em;margin-top:6px}
+.sp{flex:1}
+.seg{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.seg button{border:0;background:none;color:var(--muted);font:700 .9rem Rajdhani,sans-serif;padding:8px 14px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--gold);color:#1a1400}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:999px;padding:8px 16px;font:700 .9rem Rajdhani,sans-serif;cursor:pointer}
+.btn.gold{background:linear-gradient(#ffe07a,#f0b419);color:#1a1400;border:0}
+.btn:focus-visible,.seg button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.upd{color:var(--muted);font-size:.85rem}
+.gate{max-width:440px;margin:12vh auto 0;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:26px}
+.gate h2{margin:0 0 6px;font:700 1.1rem Orbitron,sans-serif}.gate p{margin:0 0 14px;color:var(--muted)}
+.gate input[type=password]{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:#0b0b22;color:#fff;font:600 1rem Rajdhani,sans-serif;margin-bottom:10px}
+.gate label{display:flex;gap:8px;align-items:center;color:var(--muted);margin-bottom:14px}
+.err{color:var(--red);min-height:1.2em;margin-top:8px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:14px}
+.kpi{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:14px 16px;position:relative;overflow:hidden}
+.kpi::after{content:"";position:absolute;right:-18px;top:-18px;width:60px;height:60px;transform:rotate(45deg);background:var(--c,var(--gold));opacity:.12;border-radius:10px}
+.kpi .l{color:var(--muted);font-size:.82rem;text-transform:uppercase;letter-spacing:.08em}
+.kpi .v{font:900 clamp(1.4rem,2.6vw,1.9rem)/1.15 Orbitron,sans-serif;margin-top:6px;color:var(--c,var(--gold))}
+.kpi .d{color:var(--muted);font-size:.85rem;margin-top:2px}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px 18px;min-width:0}
+.card h3{margin:0 0 2px;font:700 .95rem Orbitron,sans-serif;letter-spacing:.04em}
+.card .sub{color:var(--muted);font-size:.85rem;margin:0 0 10px}
+.w12{grid-column:span 12}.w8{grid-column:span 8}.w6{grid-column:span 6}.w4{grid-column:span 4}
+@media (max-width:980px){.w8,.w6,.w4{grid-column:span 12}}
+@media (min-width:640px) and (max-width:980px){.w4{grid-column:span 6}}
+.ch{position:relative;height:250px}.ch.tall{height:300px}.ch.small{height:210px}
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{padding:8px 10px;text-align:right;border-bottom:1px solid rgba(255,255,255,.06);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--muted);font-weight:600;font-size:.78rem;text-transform:uppercase;letter-spacing:.06em}
+td .dot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.big2{display:flex;gap:18px;align-items:flex-end;margin-top:6px}.big2 div{flex:1}.big2 b{display:block;font:900 1.8rem Orbitron,sans-serif;color:var(--orange)}.big2 span{color:var(--muted);font-size:.85rem}
+.bar{height:10px;border-radius:6px;background:#0b0b22;overflow:hidden;margin-top:12px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--red),var(--gold))}
+.empty{color:var(--muted);padding:30px 0;text-align:center}
+.note{color:var(--muted);font-size:.82rem;margin-top:18px;text-align:center}
+.pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:.78rem;font-weight:700}
+.r-win,.r-p1{background:rgba(77,210,106,.18);color:#7ef59a}.r-lose,.r-over,.r-p2{background:rgba(255,74,90,.16);color:#ff8a95}.r-quit,.r-left{background:rgba(154,154,200,.16);color:#c4c4ea}.r-done{background:rgba(255,154,60,.18);color:#ffbe7a}
+[hidden]{display:none!important}
+</style></head><body>
+<div class="wrap">
+<header>
+ <h1><span class="s">SQUAR</span><span class="it">IT</span> · Player stats<small id="hsub">Anonymous play statistics from the public game and the Windows app</small></h1>
+ <div class="sp"></div>
+ <div class="seg" id="range" role="group" aria-label="Period" hidden><button data-d="7">7 days</button><button data-d="30" aria-pressed="true">30 days</button><button data-d="90">90 days</button><button data-d="3650">All time</button></div>
+ <button class="btn" id="refresh" type="button" hidden>Refresh</button>
+ <span class="upd" id="upd"></span>
+</header>
+
+<section class="gate" id="gate">
+ <h2>Owner access</h2><p>Enter the stats passphrase to see the dashboard. Raw player data stays private in the database.</p>
+ <form id="gf"><input type="password" id="pk" autocomplete="current-password" placeholder="Passphrase" aria-label="Passphrase" required>
+ <label><input type="checkbox" id="rem" checked> Remember on this device</label>
+ <button class="btn gold" type="submit">Open dashboard</button><div class="err" id="err" role="alert"></div></form>
+</section>
+
+<main id="dash" hidden>
+ <div class="kpis" id="kpis"></div>
+ <div class="grid">
+  <section class="card w12"><h3>Daily activity</h3><p class="sub">Players (line) and games played (bars) per day</p><div class="ch tall"><canvas id="cDaily"></canvas></div></section>
+  <section class="card w6"><h3>Games per mode</h3><p class="sub">How often each mode is played</p><div class="ch"><canvas id="cModes"></canvas></div></section>
+  <section class="card w6"><h3>Average game length</h3><p class="sub">Minutes per game, by mode</p><div class="ch"><canvas id="cLen"></canvas></div></section>
+  <section class="card w12"><h3>Mode details</h3><p class="sub">Results: win / lose (or board full) / quit</p><div class="tbl"><table id="tModes"></table></div></section>
+  <section class="card w4"><h3>BATTLE vs the Professor</h3><p class="sub">Player win rate by difficulty</p><div class="ch small"><canvas id="cProf"></canvas></div></section>
+  <section class="card w4"><h3>Country Clash</h3><p class="sub">Match wins by country</p><div class="ch small"><canvas id="cClash"></canvas></div></section>
+  <section class="card w4"><h3>LAST CHANCE</h3><p class="sub">RACE games where the bullet-time save triggered</p><div class="big2"><div><b id="lcU">0</b><span>triggered</span></div><div><b id="lcS">0</b><span>saved the run</span></div><div><b id="lcR">–</b><span>save rate</span></div></div><div class="bar"><i id="lcBar" style="width:0"></i></div></section>
+  <section class="card w8"><h3>LAB puzzles</h3><p class="sub">Attempts and solves per level, with average stars</p><div class="ch"><canvas id="cLab"></canvas></div></section>
+  <section class="card w4"><h3>CHILL</h3><p class="sub">How far players get</p><div class="big2"><div><b id="chG">0</b><span>games</span></div><div><b id="chA">–</b><span>avg level</span></div><div><b id="chM">–</b><span>best level</span></div></div></section>
+  <section class="card w6"><h3>RACE scores</h3><p class="sub">Spread of final scores (RACE and Daily)</p><div class="ch"><canvas id="cScores"></canvas></div></section>
+  <section class="card w6"><h3>Best combo per game</h3><p class="sub">Highest chain reached in RACE, Daily and CHILL</p><div class="ch"><canvas id="cCombo"></canvas></div></section>
+  <section class="card w4"><h3>Platforms</h3><p class="sub">Players by where they play</p><div class="ch small"><canvas id="cPlat"></canvas></div></section>
+  <section class="card w4"><h3>Devices</h3><p class="sub">Players by device type</p><div class="ch small"><canvas id="cDev"></canvas></div></section>
+  <section class="card w4"><h3>Languages</h3><p class="sub">Players by game language</p><div class="ch small"><canvas id="cLang"></canvas></div></section>
+  <section class="card w6"><h3>Input methods</h3><p class="sub">Share of games using each input</p><div class="ch small"><canvas id="cInput"></canvas></div></section>
+  <section class="card w6"><h3>When people play</h3><p class="sub">Games by hour of day (Swedish time)</p><div class="ch small"><canvas id="cHours"></canvas></div></section>
+  <section class="card w12"><h3>Latest games</h3><p class="sub">The 25 most recent games (player ids are anonymous)</p><div class="tbl"><table id="tRecent"></table></div></section>
+ </div>
+ <p class="note">Players are counted by an anonymous random id stored on each device, so one person on two devices counts twice. Players can switch stats off in Settings. <button class="btn" id="lock" type="button" style="margin-left:8px">Forget passphrase</button></p>
+</main>
+</div>
+<script>
+const SB={url:'https://nhdlnjxiokcsmzoulnhj.supabase.co',key:'sb_publishable_wYlkvG_iod6sRc96jMTzzQ_K-ugu6iF'};
+const $=id=>document.getElementById(id);
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const MODE={race_hint:['RACE · hints','#ffd24d'],race_free:['RACE · no hints','#ff9a3c'],daily:['Daily Challenge','#ff6a3c'],chill:['CHILL','#4fb8ff'],lab:['LAB','#b070ff'],battle_2p:['BATTLE · 2 players','#ff4a5a'],battle_cpu_0:['BATTLE · Prof Easy','#ff7a85'],battle_cpu_1:['BATTLE · Prof Normal','#ff5a6a'],battle_cpu_2:['BATTLE · Prof Hard','#d8304a'],clash:['Country Clash','#4dd26a']};
+const PAL=['#ffd24d','#3aa0ff','#4dd26a','#ff4a5a','#b070ff','#4fe0ff','#ff9a3c','#f06aff'];
+const LANG={en:'English',fr:'French',sv:'Swedish',es:'Spanish',zh:'Chinese',ro:'Romanian'},PLAT={web:'Web browser',windows:'Windows app',file:'Local file',other:'Other'},DEV={desktop:'Computer',tablet:'Tablet',phone:'Phone'};
+const CN={en:'UK',fr:'France',sv:'Sweden',es:'Spain',zh:'China',ro:'Romania'};
+const ml=m=>(MODE[m]||[m])[0],mc=m=>(MODE[m]||[0,'#9a9ac8'])[1];
+const fmtDur=s=>{s=Math.round(s||0);if(s<60)return s+'s';const m=Math.floor(s/60),r=s%60;if(m<60)return m+'m '+String(r).padStart(2,'0')+'s';const h=Math.floor(m/60);return h+'h '+String(m%60).padStart(2,'0')+'m'};
+const nf=n=>new Intl.NumberFormat('en-GB').format(n||0);
+Chart.defaults.color='#9a9ac8';Chart.defaults.font.family='Rajdhani, system-ui, sans-serif';Chart.defaults.font.size=13;Chart.defaults.borderColor='rgba(255,255,255,.07)';
+Chart.defaults.plugins.legend.labels.boxWidth=12;Chart.defaults.plugins.tooltip.backgroundColor='#1d1d48';Chart.defaults.plugins.tooltip.borderColor='#3a3a7a';Chart.defaults.plugins.tooltip.borderWidth=1;Chart.defaults.maintainAspectRatio=false;
+let days=+(store.get('sqs_days')||30),key=store.get('sqs_key')||'',charts={};
+async function fetchStats(k,d){const r=await fetch(SB.url+'/rest/v1/rpc/squarit_stats',{method:'POST',headers:{apikey:SB.key,'Content-Type':'application/json'},body:JSON.stringify({p_key:k,p_days:d}),cache:'no-store'});
+ const t=await r.text();if(!r.ok){let m=t;try{m=JSON.parse(t).message||t}catch(e){}throw new Error(m)}return JSON.parse(t)}
+function chart(id,cfg){if(charts[id])charts[id].destroy();charts[id]=new Chart($(id),cfg)}
+function empty(id,msg){const c=$(id);if(charts[id]){charts[id].destroy();delete charts[id]}const p=c.parentElement;p.querySelectorAll('.empty').forEach(e=>e.remove());if(msg){c.hidden=true;const e=document.createElement('div');e.className='empty';e.textContent=msg;p.appendChild(e)}else c.hidden=false}
+function kpis(S){const k=S.kpi||{},gp=k.players?(k.games/k.players):0,ret=k.players?Math.round(k.returning/k.players*100):0;
+ const items=[['Players',nf(k.players),'all-time '+nf((S.all_time||{}).players),'--gold'],['New players',nf(k.new_players),'first played in this period','--cyan'],['Returning',ret+'%',nf(k.returning)+' came back on another day','--green'],
+  ['Games played',nf(k.games),gp.toFixed(1)+' per player','--orange'],['Play time',fmtDur(k.play_seconds),'total across all players','--purple'],['Avg session',fmtDur(k.avg_session),'game time per visit','--blue'],['Visits',nf(k.sessions),'times the game was opened','--red']];
+ $('kpis').innerHTML='';for(const[l,v,d,c]of items){const e=document.createElement('div');e.className='kpi';e.style.setProperty('--c','var('+c+')');e.innerHTML='<div class="l"></div><div class="v"></div><div class="d"></div>';e.querySelector('.l').textContent=l;e.querySelector('.v').textContent=v;e.querySelector('.d').textContent=d;$('kpis').appendChild(e)}}
+function render(S){$('gate').hidden=true;$('dash').hidden=false;$('range').hidden=false;$('refresh').hidden=false;$('upd').textContent='Updated '+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+ kpis(S);const modes=S.modes||[];
+ // daily
+ const dl=S.daily||[];if(!dl.length)empty('cDaily','No activity in this period yet.');else{empty('cDaily');chart('cDaily',{data:{labels:dl.map(d=>new Date(d.day+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'})),datasets:[
+  {type:'bar',label:'Games',data:dl.map(d=>d.games),backgroundColor:'rgba(255,210,77,.35)',borderRadius:5,yAxisID:'y'},{type:'line',label:'Players',data:dl.map(d=>d.players),borderColor:'#4fe0ff',backgroundColor:'#4fe0ff',tension:.35,pointRadius:3,yAxisID:'y1'}]},
+  options:{interaction:{mode:'index',intersect:false},scales:{y:{beginAtZero:true,title:{display:true,text:'Games'},ticks:{precision:0}},y1:{beginAtZero:true,position:'right',grid:{display:false},title:{display:true,text:'Players'},ticks:{precision:0}}}}})}
+ // modes
+ if(!modes.length){empty('cModes','No games yet.');empty('cLen','No games yet.')}else{empty('cModes');empty('cLen');
+  chart('cModes',{type:'bar',data:{labels:modes.map(m=>ml(m.mode)),datasets:[{label:'Games',data:modes.map(m=>m.games),backgroundColor:modes.map(m=>mc(m.mode)),borderRadius:6}]},options:{indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{beginAtZero:true,ticks:{precision:0}}}}});
+  chart('cLen',{type:'bar',data:{labels:modes.map(m=>ml(m.mode)),datasets:[{label:'Minutes',data:modes.map(m=>+(m.avg_dur/60).toFixed(1)),backgroundColor:modes.map(m=>mc(m.mode)+'aa'),borderRadius:6}]},options:{indexAxis:'y',plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+fmtDur(modes[c.dataIndex].avg_dur)}}},scales:{x:{beginAtZero:true,title:{display:true,text:'minutes'}}}}})}
+ const t=$('tModes');t.innerHTML='<thead><tr><th>Mode</th><th>Games</th><th>Players</th><th>Avg length</th><th>Avg score</th><th>Best</th><th>Win</th><th>Lose / full</th><th>Quit</th></tr></thead>';const tb=document.createElement('tbody');
+ if(!modes.length){tb.innerHTML='<tr><td colspan="9" class="empty">No games yet.</td></tr>'}
+ for(const m of modes){const tr=document.createElement('tr');const cells=[ml(m.mode),nf(m.games),nf(m.players),fmtDur(m.avg_dur),nf(m.avg_score),nf(m.max_score),nf(m.wins),nf(m.losses),nf(m.quits)];cells.forEach((v,i)=>{const td=document.createElement('td');if(i===0){const d=document.createElement('span');d.className='dot';d.style.background=mc(m.mode);td.appendChild(d)}td.appendChild(document.createTextNode(v));tr.appendChild(td)});tb.appendChild(tr)}t.appendChild(tb);
+ // professor win rate
+ const pl=[0,1,2].map(l=>modes.find(m=>m.mode==='battle_cpu_'+l)||{wins:0,losses:0});const pr=pl.map(m=>{const n=m.wins+m.losses;return n?Math.round(m.wins/n*100):null});
+ if(pl.every(m=>!(m.wins+m.losses)))empty('cProf','No finished matches against the Professor yet.');else{empty('cProf');chart('cProf',{type:'bar',data:{labels:['Easy','Normal','Hard'],datasets:[{label:'Player win rate',data:pr,backgroundColor:['#7ef59a','#ffd24d','#ff4a5a'],borderRadius:6}]},options:{plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+c.raw+'% of '+(pl[c.dataIndex].wins+pl[c.dataIndex].losses)+' matches'}}},scales:{y:{beginAtZero:true,max:100,ticks:{callback:v=>v+'%'}}}}})}
+ // clash
+ const cl=Object.entries(S.clash||{}).sort((a,b)=>b[1]-a[1]);if(!cl.length)empty('cClash','No finished Country Clash matches yet.');else{empty('cClash');chart('cClash',{type:'bar',data:{labels:cl.map(x=>CN[x[0]]||x[0]),datasets:[{label:'Wins',data:cl.map(x=>x[1]),backgroundColor:PAL,borderRadius:6}]},options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{precision:0}}}}})}
+ // last chance
+ const lc=S.lc||{used:0,saved:0};$('lcU').textContent=nf(lc.used);$('lcS').textContent=nf(lc.saved);const rate=lc.used?Math.round(lc.saved/lc.used*100):null;$('lcR').textContent=rate==null?'–':rate+'%';$('lcBar').style.width=(rate||0)+'%';
+ // lab
+ const lb=S.lab||[];if(!lb.length)empty('cLab','No LAB puzzles played yet.');else{empty('cLab');chart('cLab',{data:{labels:lb.map(l=>'Lv '+l.lvl),datasets:[{type:'bar',label:'Attempts',data:lb.map(l=>l.tries),backgroundColor:'rgba(176,112,255,.35)',borderRadius:5,yAxisID:'y'},{type:'bar',label:'Solved',data:lb.map(l=>l.wins),backgroundColor:'#b070ff',borderRadius:5,yAxisID:'y'},{type:'line',label:'Avg stars',data:lb.map(l=>l.stars),borderColor:'#ffd24d',backgroundColor:'#ffd24d',pointRadius:3,tension:.3,yAxisID:'y1'}]},options:{interaction:{mode:'index',intersect:false},scales:{y:{beginAtZero:true,ticks:{precision:0}},y1:{min:0,max:3,position:'right',grid:{display:false},ticks:{stepSize:1,callback:v=>'★'.repeat(v)||'0'}}}}})}
+ // chill
+ const ch=S.chill||{};$('chG').textContent=nf(ch.games);$('chA').textContent=ch.avg_level!=null?ch.avg_level:'–';$('chM').textContent=ch.max_level!=null?ch.max_level:'–';
+ // scores
+ const rs=S.race_scores||[];if(!rs.length)empty('cScores','No RACE games yet.');else{empty('cScores');const lab=b=>b>10?'100k+':((b-1)*10)+'–'+(b*10)+'k';chart('cScores',{type:'bar',data:{labels:rs.map(x=>lab(x.b)),datasets:[{label:'Games',data:rs.map(x=>x.n),backgroundColor:'#ff9a3c',borderRadius:5}]},options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{precision:0}}}}})}
+ const cb=S.combo||{},ck=[0,1,2,3,4,5,6].filter(k=>cb[k]);if(!ck.length)empty('cCombo','No games yet.');else{empty('cCombo');chart('cCombo',{type:'bar',data:{labels:ck.map(k=>k?'x'+k:'none'),datasets:[{label:'Games',data:ck.map(k=>cb[k]),backgroundColor:ck.map(k=>['#55557a','#3aa0ff','#4dd26a','#ffd24d','#ff9a3c','#ff4a5a','#f06aff'][k]),borderRadius:5}]},options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{precision:0}}}}})}
+ // doughnuts
+ const dn=(id,obj,names)=>{const e=Object.entries(obj||{}).sort((a,b)=>b[1]-a[1]);if(!e.length){empty(id,'No data yet.');return}empty(id);chart(id,{type:'doughnut',data:{labels:e.map(x=>names[x[0]]||x[0]),datasets:[{data:e.map(x=>x[1]),backgroundColor:PAL,borderColor:'#12122e',borderWidth:3}]},options:{cutout:'62%',plugins:{legend:{position:'right'}}}})};
+ dn('cPlat',S.plat,PLAT);dn('cDev',S.dev,DEV);dn('cLang',S.lang,LANG);
+ const inp=S.input||{games:0};if(!inp.games)empty('cInput','No games yet.');else{empty('cInput');const ks=[['touch','Touch'],['mouse','Mouse'],['keys','Keyboard'],['pad','Gamepad']];chart('cInput',{type:'bar',data:{labels:ks.map(k=>k[1]),datasets:[{label:'% of games',data:ks.map(k=>Math.round((inp[k[0]]||0)/inp.games*100)),backgroundColor:['#4fe0ff','#ffd24d','#b070ff','#4dd26a'],borderRadius:6}]},options:{indexAxis:'y',plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+c.raw+'% of games'}}},scales:{x:{beginAtZero:true,max:100,ticks:{callback:v=>v+'%'}}}}})}
+ const hr=S.hours||{};if(!Object.keys(hr).length)empty('cHours','No games yet.');else{empty('cHours');const hs=[...Array(24).keys()];chart('cHours',{type:'bar',data:{labels:hs.map(h=>String(h).padStart(2,'0')),datasets:[{label:'Games',data:hs.map(h=>hr[h]||0),backgroundColor:hs.map(h=>h>=6&&h<18?'#ffd24d':'#3aa0ff'),borderRadius:4}]},options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{precision:0}}}}})}
+ // recent
+ const rt=$('tRecent');rt.innerHTML='<thead><tr><th>When</th><th>Player</th><th>Mode</th><th>Result</th><th>Score</th><th>Length</th><th>Where</th></tr></thead>';const rb=document.createElement('tbody');const rc=S.recent||[];
+ if(!rc.length)rb.innerHTML='<tr><td colspan="7" class="empty">No games yet.</td></tr>';
+ for(const g of rc){const tr=document.createElement('tr');const when=new Date(g.at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+  [when,'#'+g.pid,ml(g.mode),g.result,nf(g.score),fmtDur(g.dur),(PLAT[g.plat]||g.plat||'')+' · '+(DEV[g.dev]||g.dev||'')].forEach((v,i)=>{const td=document.createElement('td');if(i===3){const p=document.createElement('span');p.className='pill r-'+String(v).replace(/[^a-z0-9]/gi,'');p.textContent=v;td.appendChild(p)}else{if(i===2){const d=document.createElement('span');d.className='dot';d.style.background=mc(g.mode);td.appendChild(d)}td.appendChild(document.createTextNode(v))}tr.appendChild(td)});rb.appendChild(tr)}rt.appendChild(rb)}
+async function load(){if(!key)return;$('upd').textContent='Loading…';try{const S=await fetchStats(key,days);render(S)}catch(e){$('upd').textContent='';if(/passphrase/i.test(e.message)){store.del('sqs_key');key='';$('gate').hidden=false;$('dash').hidden=true;$('err').textContent='Wrong passphrase.'}else if(/function|schema cache|does not exist/i.test(e.message)){$('gate').hidden=false;$('err').textContent='The stats function is not set up in Supabase yet.'}else{$('err').textContent='Could not load stats: '+e.message;$('gate').hidden=false}}}
+$('gf').addEventListener('submit',e=>{e.preventDefault();key=$('pk').value.trim();$('err').textContent='';if($('rem').checked)store.set('sqs_key',key);load()});
+document.querySelectorAll('#range button').forEach(b=>{b.setAttribute('aria-pressed',+b.dataset.d===days);b.onclick=()=>{days=+b.dataset.d;store.set('sqs_days',days);document.querySelectorAll('#range button').forEach(x=>x.setAttribute('aria-pressed',x===b));load()}});
+$('refresh').onclick=load;$('lock').onclick=()=>{store.del('sqs_key');location.reload()};
+if(key)load();
+</script>
+</body></html>
