@@ -36,3 +36,7 @@ insert into public.scores(mode, initials, score) values
   ('hint','JM',43350),('hint','JM1',28400),('hint','JEN',22400),('hint','LOU',8300),
   ('hint','POO',8100),('hint','HHU',7000),('hint','NIX',5680),('hint','KIL',1800),('hint','KK',1600)
 on conflict (mode, initials) do update set score = greatest(public.scores.score, excluded.score);
+
+-- Daily Challenge (added 2026-11-28): allow one board per UTC day, named dYYYYMMDD
+alter table public.scores drop constraint if exists scores_mode_check;
+alter table public.scores add constraint scores_mode_check check (mode in ('hint','free') or mode ~ '^d[0-9]{8}$');
