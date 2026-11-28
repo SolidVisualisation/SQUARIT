@@ -21,6 +21,9 @@ alter table public.events enable row level security;
 drop policy if exists "players can add events" on public.events;
 create policy "players can add events" on public.events for insert to anon, authenticated with check (true);
 grant insert on public.events to anon, authenticated;
+-- v2: CHILL per-level timings use ev='level'
+alter table public.events drop constraint if exists events_ev_check;
+alter table public.events add constraint events_ev_check check (ev in ('session','game','level'));
 -- nobody can read raw events with the public key; the dashboard uses the summary below with a passphrase
 
 create or replace function public.squarit_stats(p_key text, p_days integer default 30)
@@ -46,7 +49,9 @@ begin
         select (at at time zone 'Europe/Stockholm')::date as day, count(distinct pid) players, count(*) filter (where ev='game') games
         from public.events where at >= since group by 1) d),
     'modes', (select coalesce(json_agg(m order by m.games desc), '[]'::json) from (
-        select mode, count(*) games, count(distinct pid) players, round(avg(dur)) avg_dur, round(avg(score)) avg_score, max(score) max_score,
+        select mode, count(*) games, count(distinct pid) players, round(avg(dur)) avg_dur,
+               round(percentile_cont(0.5) within group (order by dur)) med_dur, round(percentile_cont(0.9) within group (order by dur)) p90_dur, sum(dur) total_dur,
+               round(avg(score)) avg_score, max(score) max_score,
                count(*) filter (where result='win') wins, count(*) filter (where result in ('lose','over')) losses, count(*) filter (where result in ('quit','left')) quits
         from public.events where ev='game' and at >= since group by mode) m),
     'plat', (select coalesce(json_object_agg(k, n), '{}'::json) from (select coalesce(plat,'?') k, count(distinct pid) n from public.events where at >= since group by 1) a),
@@ -64,13 +69,30 @@ begin
     'lc', (select json_build_object('used', count(*) filter (where extra->>'lc'='1'), 'saved', count(*) filter (where extra->>'lcs'='1'))
               from public.events where ev='game' and mode in ('race_hint','race_free','daily') and at >= since),
     'lab', (select coalesce(json_agg(l order by l.lvl), '[]'::json) from (
-              select (extra->>'lvl')::int lvl, count(*) tries, count(*) filter (where result='win') wins,
+              select (extra->>'lvl')::int lvl, count(*) tries, count(*) filter (where result='win') wins, count(*) filter (where result='quit') quits,
                      round(avg((extra->>'stars')::numeric) filter (where result='win'), 2) stars
               from public.events where ev='game' and mode='lab' and extra ? 'lvl' and at >= since group by 1) l),
     'chill', (select json_build_object('games', count(*), 'avg_level', round(avg((extra->>'lvl')::numeric),1), 'max_level', max((extra->>'lvl')::int))
               from public.events where ev='game' and mode='chill' and extra ? 'lvl' and at >= since),
     'clash', (select coalesce(json_object_agg(k, n), '{}'::json) from (select extra->>'win' k, count(*) n from public.events
               where ev='game' and mode='clash' and extra ? 'win' and at >= since group by 1) a),
+    'ends', (select coalesce(json_agg(e order by e.mode, e.m), '[]'::json) from (
+              select mode, least(dur/60, 30) m,
+                     count(*) filter (where result in ('over','lose')) died,
+                     count(*) filter (where result in ('quit','left')) quit,
+                     count(*) filter (where result in ('win','p1','p2','done')) won
+              from public.events where ev='game' and at >= since group by 1, 2) e),
+    'race_death', (select coalesce(json_agg(x order by x.spd), '[]'::json) from (
+              select floor((extra->>'spd')::numeric * 2) / 2 spd, count(*) n, round(avg((extra->>'drops')::numeric),1) drops
+              from public.events where ev='game' and mode in ('race_hint','race_free','daily') and result='over' and extra ? 'spd' and at >= since group by 1) x),
+    'chill_levels', (select coalesce(json_agg(l order by l.lvl), '[]'::json) from (
+              select coalesce(a.lvl, b.lvl) lvl, coalesce(a.done,0) done, a.avg_dur, a.med_dur, coalesce(a.stuck,0) stuck, a.avg_left, coalesce(b.quits,0) quits, b.quit_dur
+              from (select (extra->>'lvl')::int lvl, count(*) done, round(avg(dur)) avg_dur, round(percentile_cont(0.5) within group (order by dur)) med_dur,
+                           count(*) filter (where result='stuck') stuck, round(avg(score),1) avg_left
+                    from public.events where ev='level' and mode='chill' and extra ? 'lvl' and at >= since group by 1) a
+              full join (select (extra->>'lvl')::int lvl, count(*) quits, round(avg((extra->>'lt')::numeric)) quit_dur
+                    from public.events where ev='game' and mode='chill' and result in ('quit','left') and extra ? 'lvl' and at >= since group by 1) b
+              on a.lvl = b.lvl) l),
     'recent', (select coalesce(json_agg(r), '[]'::json) from (select at, left(pid,6) pid, mode, result, score, dur, plat, dev
               from public.events where ev='game' order by at desc limit 25) r)
   ) into res;
