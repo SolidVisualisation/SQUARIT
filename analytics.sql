@@ -24,6 +24,19 @@ grant insert on public.events to anon, authenticated;
 -- v2: CHILL per-level timings use ev='level'
 alter table public.events drop constraint if exists events_ev_check;
 alter table public.events add constraint events_ev_check check (ev in ('session','game','level'));
+
+-- v3: country of the player. Taken from the country header Supabase's network adds to each request (if present);
+-- the IP address itself is never stored. The game also sends its time zone (e.g. Europe/Stockholm) with each visit.
+create or replace function public.events_geo() returns trigger language plpgsql security definer set search_path = public as $$
+declare h json; cc text;
+begin
+  begin h := current_setting('request.headers', true)::json; exception when others then h := null; end;
+  cc := upper(coalesce(h->>'cf-ipcountry', h->>'x-vercel-ip-country', h->>'x-country-code', ''));
+  if cc ~ '^[A-Z]{2}$' and cc not in ('XX','T1') then new.extra := coalesce(new.extra, '{}'::jsonb) || jsonb_build_object('cc', cc); end if;
+  return new;
+end $$;
+drop trigger if exists events_geo on public.events;
+create trigger events_geo before insert on public.events for each row execute function public.events_geo();
 -- nobody can read raw events with the public key; the dashboard uses the summary below with a passphrase
 
 create or replace function public.squarit_stats(p_key text, p_days integer default 30)
@@ -56,6 +69,10 @@ begin
         from public.events where ev='game' and at >= since group by mode) m),
     'plat', (select coalesce(json_object_agg(k, n), '{}'::json) from (select coalesce(plat,'?') k, count(distinct pid) n from public.events where at >= since group by 1) a),
     'dev',  (select coalesce(json_object_agg(k, n), '{}'::json) from (select coalesce(dev,'?') k, count(distinct pid) n from public.events where at >= since group by 1) a),
+    'geo', (select coalesce(json_agg(g), '[]'::json) from (
+              select coalesce(cc, '') cc, coalesce(tz, '') tz, count(distinct pid) players, count(*) visits
+              from (select pid, max(extra->>'cc') over (partition by pid) cc, max(extra->>'tz') over (partition by pid) tz
+                    from public.events where ev='session' and at >= since) x group by 1, 2) g),
     'lang', (select coalesce(json_object_agg(k, n), '{}'::json) from (select coalesce(lang,'?') k, count(distinct pid) n from public.events where at >= since group by 1) a),
     'input', (select json_build_object('games', count(*), 'pad', count(*) filter (where extra->>'pad'='1'), 'mouse', count(*) filter (where extra->>'mouse'='1'),
                'touch', count(*) filter (where extra->>'touch'='1'), 'keys', count(*) filter (where extra->>'keys'='1'))
