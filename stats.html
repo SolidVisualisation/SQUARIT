@@ -55,7 +55,8 @@ td .dot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right
 .empty{color:var(--muted);padding:30px 0;text-align:center}
 .note{color:var(--muted);font-size:.82rem;margin-top:18px;text-align:center}
 .pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:.78rem;font-weight:700}
-.r-win,.r-p1{background:rgba(77,210,106,.18);color:#7ef59a}.r-lose,.r-over,.r-p2{background:rgba(255,74,90,.16);color:#ff8a95}.r-quit,.r-left{background:rgba(154,154,200,.16);color:#c4c4ea}.r-done{background:rgba(255,154,60,.18);color:#ffbe7a}
+.r-win,.r-p1{background:rgba(77,210,106,.18);color:#7ef59a}.r-lose,.r-over,.r-p2{background:rgba(255,74,90,.16);color:#ff8a95}.r-quit,.r-left{background:rgba(154,154,200,.16);color:#c4c4ea}.r-ok{background:rgba(77,210,106,.18);color:#7ef59a}.r-no{background:rgba(255,74,90,.16);color:#ff8a95}.ban{border:1px solid var(--line);background:none;color:var(--fg);border-radius:999px;padding:3px 10px;font:700 .8rem Rajdhani,sans-serif;cursor:pointer}.ban.arm{background:var(--red);border-color:var(--red);color:#fff}.ban:focus-visible{outline:2px solid #fff}
+.r-done{background:rgba(255,154,60,.18);color:#ffbe7a}
 [hidden]{display:none!important}
 </style></head><body>
 <div class="wrap">
@@ -100,6 +101,7 @@ td .dot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right
   <section class="card w6"><h3>Input methods</h3><p class="sub">Share of games using each input</p><div class="ch small"><canvas id="cInput"></canvas></div></section>
   <section class="card w6"><h3>When people play</h3><p class="sub">Games by hour of day (Swedish time)</p><div class="ch small"><canvas id="cHours"></canvas></div></section>
   <section class="card w12"><h3>Latest games</h3><p class="sub">The 25 most recent games (player ids are anonymous)</p><div class="tbl"><table id="tRecent"></table></div></section>
+ <section class="card w12" id="subSec" hidden><h3>Scoreboard submissions</h3><p class="sub" id="subSub">The last 60 score submissions, including rejected ones. Banning a device deletes its scores and blocks it from posting again.</p><div class="tbl"><table id="tSubs"></table></div></section>
  </div>
  <p class="note">Players are counted by an anonymous random id stored on each device, so one person on two devices counts twice. Players can switch stats off in Settings. <button class="btn" id="lock" type="button" style="margin-left:8px">Forget passphrase</button></p>
 </main>
@@ -187,7 +189,19 @@ function renderStops(S){const E=S.ends||[],byM={};E.forEach(e=>{(byM[e.mode]=byM
  // chill level difficulty
  const cl=S.chill_levels||[];if(!cl.length)empty('cChillL','No CHILL levels played yet.');else{empty('cChillL');chart('cChillL',{data:{labels:cl.map(l=>'Lv '+l.lvl),datasets:[{type:'bar',label:'Median minutes',data:cl.map(l=>l.med_dur!=null?+(l.med_dur/60).toFixed(1):null),backgroundColor:'#4fb8ff',borderRadius:5,yAxisID:'y'},{type:'bar',label:'Quit here',data:cl.map(l=>l.quits),backgroundColor:'#9a9ac8',borderRadius:5,yAxisID:'y2'},{type:'line',label:'% ended stuck',data:cl.map(l=>l.done?Math.round(l.stuck/l.done*100):null),borderColor:'#ff9a3c',backgroundColor:'#ff9a3c',pointRadius:3,tension:.3,yAxisID:'y1'}]},
   options:{interaction:{mode:'index',intersect:false},plugins:{tooltip:{callbacks:{afterBody:c=>{const l=cl[c[0].dataIndex];return l.done?'Finished '+l.done+'× · avg '+(l.avg_left||0)+' gems left':''}}}},scales:{y:{beginAtZero:true,title:{display:true,text:'minutes'}},y2:{display:false,beginAtZero:true},y1:{min:0,max:100,position:'right',grid:{display:false},ticks:{callback:v=>v+'%'}}}}})}}
-async function load(){if(!key)return;$('upd').textContent='Loading…';try{const S=await fetchStats(key,days);render(S)}catch(e){$('upd').textContent='';if(/passphrase/i.test(e.message)){store.del('sqs_key');key='';$('gate').hidden=false;$('dash').hidden=true;$('err').textContent='Wrong passphrase.'}else if(/function|schema cache|does not exist/i.test(e.message)){$('gate').hidden=false;$('err').textContent='The stats function is not set up in Supabase yet.'}else{$('err').textContent='Could not load stats: '+e.message;$('gate').hidden=false}}}
+async function rpc(fn,body){const r=await fetch(SB.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB.key,'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store'});const t=await r.text();if(!r.ok){let m=t;try{m=JSON.parse(t).message||t}catch(e){}throw new Error(m)}return JSON.parse(t)}
+async function loadSubs(){let D;try{D=await rpc('squarit_subs',{p_key:key})}catch(e){$('subSec').hidden=true;return}$('subSec').hidden=false;
+ const rej=D.rejected_7d||0,bn=(D.banned||[]).length;$('subSub').textContent='The last 60 score submissions, including rejected ones. '+rej+' rejected in the last 7 days · '+bn+' device'+(bn===1?'':'s')+' banned. Banning a device deletes its scores and blocks it from posting again.';
+ const t=$('tSubs');t.innerHTML='<thead><tr><th>When</th><th>Board</th><th>Initials</th><th>Score</th><th>Length</th><th>Rows</th><th>Result</th><th>Device</th><th></th></tr></thead>';const tb=document.createElement('tbody');const S=D.subs||[];
+ if(!S.length)tb.innerHTML='<tr><td colspan="9" class="empty">No submissions yet.</td></tr>';
+ for(const x of S){const tr=document.createElement('tr');const bd=x.mode==='hint'?'RACE · hints':x.mode==='free'?'RACE · no hints':/^d\d{8}$/.test(x.mode||'')?'Daily '+x.mode.slice(7,9)+'/'+x.mode.slice(5,7):x.mode;
+  const vals=[new Date(x.at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}),bd,x.initials,nf(x.score),fmtDur(x.dur),nf(x.drops)];vals.forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});
+  const r=document.createElement('td'),p=document.createElement('span');p.className='pill '+(x.ok?'r-ok':'r-no');p.textContent=x.ok?'saved':'rejected: '+(x.reason||'');r.appendChild(p);tr.appendChild(r);
+  const d=document.createElement('td');d.textContent='#'+String(x.pid||'').slice(0,6);tr.appendChild(d);
+  const a=document.createElement('td'),b=document.createElement('button');b.type='button';b.className='ban';b.textContent=x.banned?'Unban':'Ban';
+  b.onclick=async()=>{if(!x.banned&&!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Confirm ban?';setTimeout(()=>{b.classList.remove('arm');b.textContent='Ban'},4000);return}b.disabled=true;try{await rpc('squarit_ban',{p_key:key,p_pid:x.pid,p_ban:!x.banned});loadSubs()}catch(e){b.disabled=false;b.textContent='Failed'}};
+  if(x.pid)a.appendChild(b);tr.appendChild(a);tb.appendChild(tr)}t.appendChild(tb)}
+async function load(){if(!key)return;$('upd').textContent='Loading…';try{const S=await fetchStats(key,days);render(S);loadSubs()}catch(e){$('upd').textContent='';if(/passphrase/i.test(e.message)){store.del('sqs_key');key='';$('gate').hidden=false;$('dash').hidden=true;$('err').textContent='Wrong passphrase.'}else if(/function|schema cache|does not exist/i.test(e.message)){$('gate').hidden=false;$('err').textContent='The stats function is not set up in Supabase yet.'}else{$('err').textContent='Could not load stats: '+e.message;$('gate').hidden=false}}}
 $('gf').addEventListener('submit',e=>{e.preventDefault();key=$('pk').value.trim();$('err').textContent='';if($('rem').checked)store.set('sqs_key',key);load()});
 document.querySelectorAll('#range button').forEach(b=>{b.setAttribute('aria-pressed',+b.dataset.d===days);b.onclick=()=>{days=+b.dataset.d;store.set('sqs_days',days);document.querySelectorAll('#range button').forEach(x=>x.setAttribute('aria-pressed',x===b));load()}});
 $('refresh').onclick=load;$('lock').onclick=()=>{store.del('sqs_key');location.reload()};
