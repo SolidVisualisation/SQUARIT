@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="squarit-build" content="202611292306"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><meta name="squarit-build" content="202611292316"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>[hidden]{display:none!important}html,body{margin:0}</style>
-<meta name="squarit-build" content="202611292306">
+<meta name="squarit-build" content="202611292316">
 <meta name="robots" content="noindex,nofollow">
 <style>html.gated body>*:not(#gate){visibility:hidden!important}#gate{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#241a55,#08081a 70%);font-family:Rajdhani,"Trebuchet MS",sans-serif;color:#fff;padding:16px}
 #gate form{box-sizing:border-box;width:min(360px,100%);padding:26px 22px;border-radius:20px;background:rgba(20,18,48,.95);border:1px solid rgba(255,210,77,.5);box-shadow:0 12px 40px rgba(0,0,0,.6);text-align:center}
@@ -2523,6 +2523,14 @@ function pvDraw(){if(!lab||screen!=='play'||!spr||!spr.length)return;const P=pvC
  if(P&&P.st==='no'){ctx.strokeStyle='rgba(255,110,110,.8)';ctx.lineWidth=Math.max(3,m*.35);ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x+w*.3,y+w*.3);ctx.lineTo(x+w*.7,y+w*.7);ctx.moveTo(x+w*.7,y+w*.3);ctx.lineTo(x+w*.3,y+w*.7);ctx.stroke()}
  ctx.restore()}
 {const d0=draw;window.draw=function(){d0.apply(this,arguments);try{pvDraw()}catch(e){}}}
+
+// Battle bubbles: a line already on screen switches language together with the interface
+{const lst=(i,T)=>{if(T.pf){const tl=PF_L[lang]?lang:'en',D=(PF_L[tl][BT.pc]||PF_L[tl].en)[T.pf[0]];return D&&D[T.pf[1]%D.length]}
+  if(T.ak){const tl=AA_JAB[lang]?lang:'en',D=T.ak[0]==='jab'?AA_JAB[tl][T.ak[1]]:AA_BOAST[tl][T.ak[1]];return D&&D[T.ak[2]%D.length]}};
+ const p0=pfSay;window.pfSay=function(kind,force){const r=p0.apply(this,arguments);if(r){const T=BT.tq[1],tl=PF_L[lang]?lang:'en',D=(PF_L[tl][BT.pc]||PF_L[tl].en)[kind];T.pf=[kind,Math.max(0,D.indexOf(T.q))];T.ak=null}return r};
+ const a0=aaSay;window.aaSay=function(i,kind){const q0=BT.tq[i]&&BT.tq[i].q,at0=BT.tq[i]&&BT.tq[i].at;const r=a0.apply(this,arguments);const T=BT.tq[i];if(T&&T.at!==at0&&T.q){const tl=AA_JAB[lang]?lang:'en',c=kind==='jab'?BT.aaC[1-i]:BT.aaC[i],D=kind==='jab'?AA_JAB[tl][c]:AA_BOAST[tl][c];T.ak=[kind==='jab'?'jab':'boast',c,Math.max(0,D.indexOf(T.q))];T.pf=null}return r};
+ const sl=setLang;window.setLang=function(l){const r=sl.apply(this,arguments);try{if(BT&&BT.tq)BT.tq.forEach((T,i)=>{if(T.t>0&&T.q){const n=lst(i,T);if(n&&n!==T.q){if(AI.q===T.q)AI.q=n;T.q=n}}})}catch(e){}return r};
+}
 
 $('sbPrev').onclick=()=>{if(sbOff<6){sbOff++;renderScores()}};$('sbNext').onclick=()=>{if(sbOff>0){sbOff--;renderScores()}};$('sbToday').onclick=()=>{sbOff=0;renderScores()};
 let last=0,loopErr=0;const mExitEl=$('mExit');(function f(t){requestAnimationFrame(f);try{const dt=Math.min(.05,(t-last)/1000||0);last=t;clock+=dt;if(screen==='play'&&mExitEl.hidden){const gd=dt*slowK();if(!over)elapsed+=gd;update(gd);tick(gd)}else if(screen==='over')update(dt);perfTick(dt);demoTick(dt);curTick();padTick(dt);lcTick(dt);dangerTick(dt);shatterTick(dt);xTick(dt);if(screen==='battle'){battleFrame(dt);xDraw()}else if(screen!=='menu'){draw();rotTrail();dangerDraw();padDraw();lcDraw();xDraw();perfDraw();if(demo)drawDemo()}else{demoFrame(dt);menuBgFrame(dt)}if(over&&screen==='play'&&!classic&&!demo){if(RM)gameOver();else if(!OVF.on)shatterStart()}}catch(e){if(loopErr++<3)console.error('SQUARIT frame error',e);if(over&&screen==='play'&&!demo){try{OVF.on=false;gameOver()}catch(_){}}}})(0);
