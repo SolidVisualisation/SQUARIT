@@ -39,6 +39,24 @@ drop trigger if exists events_geo on public.events;
 create trigger events_geo before insert on public.events for each row execute function public.events_geo();
 -- nobody can read raw events with the public key; the dashboard uses the summary below with a passphrase
 
+
+-- v4: keep the events table small. Detailed events older than 90 days are folded into daily totals
+-- (events_day) and a list of every player id ever seen (players_seen), then deleted. Runs whenever the stats page loads.
+create table if not exists public.events_day (day date primary key, players integer not null, games integer not null);
+create table if not exists public.players_seen (pid text primary key, first_at timestamptz not null);
+alter table public.events_day enable row level security;
+alter table public.players_seen enable row level security;
+create or replace function public.squarit_prune() returns void language plpgsql security definer set search_path = public as $$
+declare cut timestamptz := date_trunc('day', now() - interval '90 days');
+begin
+  if not exists (select 1 from public.events where at < cut) then return; end if;
+  insert into public.players_seen(pid, first_at) select pid, min(at) from public.events where at < cut group by pid on conflict (pid) do nothing;
+  insert into public.events_day(day, players, games)
+    select (at at time zone 'Europe/Stockholm')::date, count(distinct pid), count(*) filter (where ev='game') from public.events where at < cut group by 1
+    on conflict (day) do update set players = public.events_day.players + excluded.players, games = public.events_day.games + excluded.games;
+  delete from public.events where at < cut;
+end $$;
+revoke all on function public.squarit_prune() from public;
 create or replace function public.squarit_stats(p_key text, p_days integer default 30)
 returns json language plpgsql security definer set search_path = public as $$
 declare since timestamptz := now() - make_interval(days => greatest(1, least(coalesce(p_days,30), 3650))); res json;
@@ -46,6 +64,7 @@ begin
   if encode(sha256(convert_to(coalesce(p_key,''),'UTF8')),'hex') <> 'bc310f3c584b6468e22f2facbe33fdc06e68a7ca301f9a11b52feee8a05c13c3' then
     raise exception 'wrong passphrase';
   end if;
+  perform public.squarit_prune();
   select json_build_object(
     'since', since,
     'kpi', (select json_build_object(
@@ -57,8 +76,12 @@ begin
         'returning', (select count(*) from (select pid from public.events where at >= since group by pid having count(distinct (at at time zone 'UTC')::date) >= 2) y),
         'avg_session', (select coalesce(round(avg(t)),0) from (select sid, sum(dur) t from public.events where ev='game' and at >= since group by sid) z)
       ) from public.events where at >= since),
-    'all_time', (select json_build_object('players', count(distinct pid), 'games', count(*) filter (where ev='game'), 'first', min(at)) from public.events),
+    'all_time', json_build_object('players', (select count(*) from (select pid from public.players_seen union select pid from public.events) x),
+                 'games', (select count(*) from public.events where ev='game') + (select coalesce(sum(games),0) from public.events_day),
+                 'first', least((select min(at) from public.events), (select min(day)::timestamptz from public.events_day))),
     'daily', (select coalesce(json_agg(d order by d.day), '[]'::json) from (
+        select day, players, games from public.events_day where day >= (since at time zone 'Europe/Stockholm')::date
+        union all
         select (at at time zone 'Europe/Stockholm')::date as day, count(distinct pid) players, count(*) filter (where ev='game') games
         from public.events where at >= since group by 1) d),
     'modes', (select coalesce(json_agg(m order by m.games desc), '[]'::json) from (
