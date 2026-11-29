@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="squarit-build" content="202611292247"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><meta name="squarit-build" content="202611292306"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>[hidden]{display:none!important}html,body{margin:0}</style>
-<meta name="squarit-build" content="202611292247">
+<meta name="squarit-build" content="202611292306">
 <meta name="robots" content="noindex,nofollow">
 <style>html.gated body>*:not(#gate){visibility:hidden!important}#gate{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#241a55,#08081a 70%);font-family:Rajdhani,"Trebuchet MS",sans-serif;color:#fff;padding:16px}
 #gate form{box-sizing:border-box;width:min(360px,100%);padding:26px 22px;border-radius:20px;background:rgba(20,18,48,.95);border:1px solid rgba(255,210,77,.5);box-shadow:0 12px 40px rgba(0,0,0,.6);text-align:center}
@@ -989,10 +989,10 @@ cv.addEventListener('pointerdown',e=>{if((screen!=='play'&&!(screen==='battle'&&
  if(bx>=0&&by>=0&&bx<N&&by<N&&G[by][bx]){const me=ptr={mode:'swap',r:by,c:bx,sx:p.x,sy:p.y,px:p.x,py:p.y};setTimeout(()=>{if(LC.on||ptr!==me||Math.hypot(me.px-me.sx,me.py-me.sy)>cs*.25)return;const g=G[me.r]&&G[me.r][me.c];if(g)g.sh=.25;ptr={mode:'rot',last:Math.atan2(me.py-cy,me.px-cx),acc:0,hold:1};dragRot=true;tone(520,0,.08,'triangle',.06);tone(780,.06,.1,'triangle',.05);try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}},330)}
  else{if(LC.on)return;const a=Math.atan2(p.y-cy,p.x-cx);ptr={mode:'rot',last:a,acc:0};dragRot=true}});
 cv.addEventListener('pointermove',e=>{if(!ptr)return;const p=loc(e);
- if(ptr.mode==='swap'){ptr.px=p.x;ptr.py=p.y;const dx=(p.x-ptr.sx)/cs,dy=(p.y-ptr.sy)/cs;if(Math.hypot(dx,dy)>.4){const k=(Math.round(Math.atan2(dy,dx)/(Math.PI/4))+8)%8,[dc,dr]=[[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]][k];swap(ptr.r,ptr.c,dr,dc);ptr=null}}
+ if(ptr.mode==='swap'){ptr.px=p.x;ptr.py=p.y;const dx=(p.x-ptr.sx)/cs,dy=(p.y-ptr.sy)/cs;if(Math.hypot(dx,dy)>.4){const k=(Math.round(Math.atan2(dy,dx)/(Math.PI/4))+8)%8,[dc,dr]=[[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]][k];if(lab){ptr.pv=[dr,dc]}else{swap(ptr.r,ptr.c,dr,dc);ptr=null}}else if(lab)ptr.pv=null}
  else{const a=Math.atan2(p.y-cy,p.x-cx);let d=a-ptr.last;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;ptr.acc+=d;ptr.last=a;rot=ptr.acc}});
-function up(){if(ptr&&ptr.mode==='rot'){let q=Math.round(rot/(Math.PI/2));if(q===0&&Math.abs(rot)>.45)q=Math.sign(rot);if(lab&&labDone)q=0;rotQ=q;rotT=q*Math.PI/2;if(lab&&q%4)labCommit(cg());rotAnim=true;dragRot=false;if(q)sfx.rot()}ptr=null}
-cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+function up(){if(ptr&&ptr.mode==='swap'&&ptr.pv&&lab){const m=ptr;ptr=null;swap(m.r,m.c,m.pv[0],m.pv[1]);return}if(ptr&&ptr.mode==='rot'){let q=Math.round(rot/(Math.PI/2));if(q===0&&Math.abs(rot)>.45)q=Math.sign(rot);if(lab&&labDone)q=0;rotQ=q;rotT=q*Math.PI/2;if(lab&&q%4)labCommit(cg());rotAnim=true;dragRot=false;if(q)sfx.rot()}ptr=null}
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',()=>{if(ptr&&ptr.mode==='swap')ptr.pv=null;up()});
 
 // ---- online scoreboard (db capability; two boards: with hints / no hints)
 const PATH={hint:'raceHint',free:'raceFree'},boards={hint:[],free:[]},mine={hint:null,free:null};
@@ -2487,6 +2487,42 @@ function skDraw(){if(!HWON||(screen!=="play"&&screen!=="over"))return;const s=cs
  for(let i=SK.fx.length-1;i>=0;i--){const f=SK.fx[i];f.t+=1/60;if(f.k){f.vy+=cs*16/60;f.x+=f.vx/60;f.y+=f.vy/60;f.r+=f.vr/60;if(f.t>1.4){SK.fx.splice(i,1);continue}ctx.save();ctx.globalAlpha=Math.max(0,1-f.t/1.4);ctx.translate(f.x,f.y);ctx.rotate(f.r);ctx.fillStyle='#f2eee0';ctx.strokeStyle='#3a3530';ctx.lineWidth=1.5;if(f.skull){ctx.beginPath();ctx.arc(0,0,cs*.14,0,6.283);ctx.fill();ctx.stroke();ctx.fillStyle='#1a1418';ctx.beginPath();ctx.arc(-cs*.05,0,cs*.035,0,6.283);ctx.arc(cs*.05,0,cs*.035,0,6.283);ctx.fill()}else{ctx.beginPath();ctx.roundRect?ctx.roundRect(-cs*.12,-cs*.025,cs*.24,cs*.05,cs*.025):ctx.rect(-cs*.12,-cs*.025,cs*.24,cs*.05);ctx.fill();ctx.stroke();for(const ex of[-cs*.12,cs*.12]){ctx.beginPath();ctx.arc(ex,-cs*.02,cs*.03,0,6.283);ctx.arc(ex,cs*.02,cs*.03,0,6.283);ctx.fill()}}ctx.restore()}
   else{if(f.t>.9){SK.fx.splice(i,1);continue}const k=f.t/.9;ctx.save();ctx.beginPath();ctx.rect(f.x-cs,f.y-cs*1.2,cs*2,cs*1.2+cs*.4);ctx.clip();skeleton(f.x,f.y+k*cs*.8,s,{arm:0,laugh:0,dir:1},f.ph);ctx.restore()}}}
 {const f0=drawFly;window.drawFly=function(){f0();try{skDraw()}catch(e){}}}
+
+// LAB preview board: while a swap or rotation is held (not released), a small board shows the result; letting go back home voids it
+{const X={en:{pvT:'PREVIEW',pvIdle:'Hold a move to see the result',pvNo:'No square: not allowed',pvClear:'Board clear!',pvLeft:'{0} gems left',pvSame:'Nothing changes'},
+fr:{pvT:'APERÇU',pvIdle:'Maintiens un coup pour voir le résultat',pvNo:'Pas de carré : interdit',pvClear:'Plateau vidé !',pvLeft:'{0} gemmes restantes',pvSame:'Rien ne change'},
+sv:{pvT:'FÖRHANDSVISNING',pvIdle:'Håll kvar ett drag för att se resultatet',pvNo:'Ingen kvadrat: inte tillåtet',pvClear:'Brädet tömt!',pvLeft:'{0} ädelstenar kvar',pvSame:'Inget ändras'},
+es:{pvT:'VISTA PREVIA',pvIdle:'Mantén un movimiento para ver el resultado',pvNo:'Sin cuadrado: no permitido',pvClear:'¡Tablero vacío!',pvLeft:'Quedan {0} gemas',pvSame:'No cambia nada'},
+zh:{pvT:'预览',pvIdle:'按住不放即可预览结果',pvNo:'无法组成方块：不可走',pvClear:'棋盘清空！',pvLeft:'剩余 {0} 颗宝石',pvSame:'没有变化'},
+ro:{pvT:'PREVIZUALIZARE',pvIdle:'Ține apăsată o mutare ca să vezi rezultatul',pvNo:'Niciun pătrat: nu e permis',pvClear:'Tablă golită!',pvLeft:'Au rămas {0} geme',pvSame:'Nu se schimbă nimic'}};
+for(const k in X)if(L[k])Object.assign(L[k],X[k])}
+let PV={k:'',g:null,st:'',mk:null,a:0};
+function pvCalc(){PV.mk=null;if(!lab||labDone||screen!=='play'||!ptr||labBusy()&&!dragRot)return null;const g=cg();
+ if(ptr.mode==='swap'){if(!ptr.pv)return null;const[dr,dc]=ptr.pv,r2=ptr.r+dr,c2=ptr.c+dc;PV.mk=[ptr.r,ptr.c,r2,c2];const k='s'+ptr.r+','+ptr.c+','+r2+','+c2+'|'+lKey(g);if(k===PV.k)return PV;PV.k=k;
+  if(r2<0||c2<0||r2>=N||c2>=N||g[r2][c2]==null||g[ptr.r][ptr.c]==null){PV.k='';return null}
+  const h=lCl(g),t=h[ptr.r][ptr.c];h[ptr.r][ptr.c]=h[r2][c2];h[r2][c2]=t;
+  if(t===h[ptr.r][ptr.c]||!(sqm(h,ptr.r,ptr.c)||sqm(h,r2,c2))){PV.g=h;PV.st='no';return PV}
+  PV.g=lRes(h);PV.st='ok';return PV}
+ if(ptr.mode==='rot'){let q=Math.round(rot/(Math.PI/2));if(q===0&&Math.abs(rot)>.45)q=Math.sign(rot);q=((q%4)+4)%4;if(!q)return null;const k='r'+q+'|'+lKey(g);if(k===PV.k)return PV;PV.k=k;PV.g=lRes(rotP(lCl(g),q));PV.st=lKey(PV.g)===lKey(g)?'same':'ok';return PV}
+ return null}
+function pvGeo(){const sR=W/2-bw/2-10;if(sR>=130){const m=Math.max(8,Math.min(Math.floor(cs*.5),Math.floor((sR-34)/N)));return{side:1,m,x:cx+bw/2+24,y:cy-bw/2+26}}
+ const top=cy+bw/2+46,av=H-top-34,m=Math.min(Math.floor(cs*.42),Math.floor(av/N),Math.floor((W-40)/N));if(m<7)return null;return{side:0,m,x:W/2-m*N/2,y:top+18}}
+function pvDraw(){if(!lab||screen!=='play'||!spr||!spr.length)return;const P=pvCalc(),G0=pvGeo();if(!G0)return;
+ PV.a+=((P?1:0)-PV.a)*.35;if(!G0.side&&PV.a<.02)return;const{m,x,y}=G0,w=m*N;ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);
+ // marks on the main board: the two gems being swapped
+ if(P&&PV.mk&&!rot){const x0=cx-bw/2,y0=cy-bw/2;ctx.lineWidth=3;ctx.strokeStyle=P.st==='no'?'rgba(255,110,110,.95)':'rgba(255,224,112,.95)';for(const[r,c]of[[PV.mk[0],PV.mk[1]],[PV.mk[2],PV.mk[3]]]){rr(x0+c*cs+2,y0+r*cs+2,cs-4,cs-4,cs*.2);ctx.stroke()}}
+ ctx.globalAlpha=G0.side?.55+.45*PV.a:PV.a;
+ ctx.fillStyle='#0b0b20';rr(x-10,y-26,w+20,w+(G0.side?62:56),12);ctx.fill();ctx.strokeStyle=P&&P.st==='no'?'rgba(255,110,110,.7)':'rgba(201,168,255,.45)';ctx.lineWidth=1.5;ctx.stroke();
+ ctx.fillStyle='#c9a8ff';ctx.font='800 '+Math.max(10,Math.round(m*.62))+'px '+FF;ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.fillText(tr('pvT'),x+w/2,y-9);
+ ctx.fillStyle='rgba(255,255,255,.05)';rr(x,y,w,w,6);ctx.fill();
+ const g=P?P.g:cg();ctx.globalAlpha*=P?1:.28;
+ for(let r=0;r<N;r++)for(let c=0;c<N;c++){const v=g[r][c];if(v==null)continue;const sp=spr[v>=0&&v<spr.length?v:0];if(sp)ctx.drawImage(sp,x+c*m,y+r*m,m,m)}
+ ctx.globalAlpha=G0.side?.55+.45*PV.a:PV.a;
+ let t=tr('pvIdle'),col='rgba(255,255,255,.55)';if(P){if(P.st==='no'){t=tr('pvNo');col='#ff8a8a'}else if(P.st==='same'){t=tr('pvSame');col='#ffd24d'}else{const n=P.g.flat().filter(v=>v!=null).length;t=n?tr('pvLeft',n):tr('pvClear');col=n?'#bfe9ff':'#7dffb0'}}
+ let fz=Math.max(10,Math.round(m*.56));ctx.font='700 '+fz+'px '+FF;const tw=ctx.measureText(t).width;if(tw>w+16){fz=Math.max(9,Math.floor(fz*(w+16)/tw));ctx.font='700 '+fz+'px '+FF}ctx.fillStyle=col;ctx.fillText(t,x+w/2,y+w+fz+10);
+ if(P&&P.st==='no'){ctx.strokeStyle='rgba(255,110,110,.8)';ctx.lineWidth=Math.max(3,m*.35);ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x+w*.3,y+w*.3);ctx.lineTo(x+w*.7,y+w*.7);ctx.moveTo(x+w*.7,y+w*.3);ctx.lineTo(x+w*.3,y+w*.7);ctx.stroke()}
+ ctx.restore()}
+{const d0=draw;window.draw=function(){d0.apply(this,arguments);try{pvDraw()}catch(e){}}}
 
 $('sbPrev').onclick=()=>{if(sbOff<6){sbOff++;renderScores()}};$('sbNext').onclick=()=>{if(sbOff>0){sbOff--;renderScores()}};$('sbToday').onclick=()=>{sbOff=0;renderScores()};
 let last=0,loopErr=0;const mExitEl=$('mExit');(function f(t){requestAnimationFrame(f);try{const dt=Math.min(.05,(t-last)/1000||0);last=t;clock+=dt;if(screen==='play'&&mExitEl.hidden){const gd=dt*slowK();if(!over)elapsed+=gd;update(gd);tick(gd)}else if(screen==='over')update(dt);perfTick(dt);demoTick(dt);curTick();padTick(dt);lcTick(dt);dangerTick(dt);shatterTick(dt);xTick(dt);if(screen==='battle'){battleFrame(dt);xDraw()}else if(screen!=='menu'){draw();rotTrail();dangerDraw();padDraw();lcDraw();xDraw();perfDraw();if(demo)drawDemo()}else{demoFrame(dt);menuBgFrame(dt)}if(over&&screen==='play'&&!classic&&!demo){if(RM)gameOver();else if(!OVF.on)shatterStart()}}catch(e){if(loopErr++<3)console.error('SQUARIT frame error',e);if(over&&screen==='play'&&!demo){try{OVF.on=false;gameOver()}catch(_){}}}})(0);
