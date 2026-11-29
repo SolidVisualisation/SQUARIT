@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="squarit-build" content="202611292316"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><meta name="squarit-build" content="202611292323"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>[hidden]{display:none!important}html,body{margin:0}</style>
-<meta name="squarit-build" content="202611292316">
+<meta name="squarit-build" content="202611292323">
 <meta name="robots" content="noindex,nofollow">
 <style>html.gated body>*:not(#gate){visibility:hidden!important}#gate{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#241a55,#08081a 70%);font-family:Rajdhani,"Trebuchet MS",sans-serif;color:#fff;padding:16px}
 #gate form{box-sizing:border-box;width:min(360px,100%);padding:26px 22px;border-radius:20px;background:rgba(20,18,48,.95);border:1px solid rgba(255,210,77,.5);box-shadow:0 12px 40px rgba(0,0,0,.6);text-align:center}
@@ -138,6 +138,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 @media (max-height:700px){.tag,.xmasT{display:none}.upd{display:none}.crow .card{padding:8px 10px;gap:6px}.crow .chd .best{font-size:.8rem}}
 .play.lab{background:linear-gradient(#ecd6ff,#9b5be0)}
 .labgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.lv{display:grid;justify-items:center;gap:2px;padding:8px 2px;border-radius:12px;background:var(--bg);border:1px solid var(--line);color:var(--fg);min-width:0}.lv b{font:800 1.1rem var(--disp)}.lv span{font:700 .8rem var(--body);color:var(--gold);min-height:1em;white-space:nowrap}.lv.lock{opacity:.4}.lv.done{border-color:rgba(197,139,255,.6)}
+.lmc{display:grid;gap:6px;text-align:left;padding:14px;border-radius:14px;background:var(--bg);border:1px solid var(--line);color:var(--fg);width:100%}.lmc:hover,.lmc:focus-visible{border-color:rgba(197,139,255,.8)}.lmc b{font:800 1.05rem var(--disp);letter-spacing:.08em}.lmc span{color:var(--muted);line-height:1.35;font-size:.95rem}.lmc em{font:700 .85rem var(--body);color:var(--gold);font-style:normal}
+.lmbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:2px 0 8px}.lmbar span{flex:1 1 100%;font:700 .9rem var(--body);color:#c9a8ff}.ghost.sm{padding:8px 12px;font-size:.9rem;display:inline-flex;align-items:center;gap:6px}.ghost.sm .tro,.ghost .tro{width:18px;height:18px}
+ol.lb.lab li{grid-template-columns:2em 3.4em 1fr}ol.lb.lab .sc{text-align:right}
 .bsep{height:1px;background:var(--line);margin:4px 0}.lwst{font-size:2.6rem;letter-spacing:.1em;color:var(--gold);text-align:center;line-height:1}.lwres{font:800 1.1rem var(--disp);text-align:center}.lwbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}.lwbtns .play{grid-column:1/-1}
 .card h2{color:var(--ac,var(--fg))}
 .card h2{margin:0;font:800 1.15rem var(--disp);letter-spacing:.1em}
@@ -365,7 +368,22 @@ html.nocur,html.nocur *{cursor:none!important}
 
 <div class="screen veil modal" id="mLabSel" hidden role="dialog" aria-modal="true" aria-labelledby="mLsT"><div class="panel mp">
 <div class="mh"><h2 id="mLsT" data-i="labSelT">LAB</h2><button class="x" data-close type="button" aria-label="Close" data-ia="close">×</button></div>
-<p class="muted" data-i="labP"></p><p class="tiny" id="labTot"></p><div class="labgrid" id="labGrid"></div>
+<p class="muted" data-i="labP"></p><p class="tiny" id="labTot"></p><div class="lmbar"><span id="lmNow"></span><button class="ghost sm" id="lmChange" type="button"></button><button class="ghost sm" id="lmBoard" type="button"></button></div><div class="labgrid" id="labGrid"></div>
+</div></div>
+<div class="screen veil modal" id="mLabMode" hidden role="dialog" aria-modal="true" aria-labelledby="mLmT"><div class="panel mp">
+<div class="mh"><h2 id="mLmT" data-i="lmT">CHOOSE YOUR LAB</h2><button class="x" data-close type="button" aria-label="Close" data-ia="close">×</button></div>
+<p class="muted" data-i="lmP"></p>
+<button class="lmc" id="lmFree" type="button"><b data-i="lmFreeT"></b><span data-i="lmFreeD"></span><em id="lmFreeS"></em></button>
+<button class="lmc" id="lmPrev" type="button"><b data-i="lmPrevT"></b><span data-i="lmPrevD"></span><em id="lmPrevS"></em></button>
+<button class="ghost" id="lmBoard2" type="button"></button>
+</div></div>
+<div class="screen veil modal" id="mLabBoard" hidden role="dialog" aria-modal="true" aria-labelledby="mLbT"><div class="panel mp">
+<div class="mh"><h2 id="mLbT" data-i="lbT">LAB LEADERBOARD</h2><button class="x" data-close type="button" aria-label="Close" data-ia="close">×</button></div>
+<div class="seg" id="lbSeg"><button id="lbF" type="button" aria-pressed="true"></button><button id="lbP" type="button" aria-pressed="false"></button></div>
+<p class="muted" data-i="lbRule"></p>
+<ol class="lb" id="lbOl"></ol><p class="best" id="lbMine"></p>
+<form class="init" id="lbForm" autocomplete="off"><label for="lbIni" data-i="initials">Initials</label><input id="lbIni" maxlength="3" autocapitalize="characters" spellcheck="false" inputmode="text"><button class="play lab" id="lbSend" type="submit" data-i="lbSend">SUBMIT</button></form>
+<p class="muted" id="lbSt" role="status"></p>
 </div></div>
 <div class="screen veil modal" id="mLabWin" hidden role="dialog" aria-modal="true" aria-labelledby="mLwT"><div class="panel mp">
 <div class="mh"><h2 id="mLwT" data-i="labWinT">SOLVED!</h2></div>
@@ -989,7 +1007,7 @@ cv.addEventListener('pointerdown',e=>{if((screen!=='play'&&!(screen==='battle'&&
  if(bx>=0&&by>=0&&bx<N&&by<N&&G[by][bx]){const me=ptr={mode:'swap',r:by,c:bx,sx:p.x,sy:p.y,px:p.x,py:p.y};setTimeout(()=>{if(LC.on||ptr!==me||Math.hypot(me.px-me.sx,me.py-me.sy)>cs*.25)return;const g=G[me.r]&&G[me.r][me.c];if(g)g.sh=.25;ptr={mode:'rot',last:Math.atan2(me.py-cy,me.px-cx),acc:0,hold:1};dragRot=true;tone(520,0,.08,'triangle',.06);tone(780,.06,.1,'triangle',.05);try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}},330)}
  else{if(LC.on)return;const a=Math.atan2(p.y-cy,p.x-cx);ptr={mode:'rot',last:a,acc:0};dragRot=true}});
 cv.addEventListener('pointermove',e=>{if(!ptr)return;const p=loc(e);
- if(ptr.mode==='swap'){ptr.px=p.x;ptr.py=p.y;const dx=(p.x-ptr.sx)/cs,dy=(p.y-ptr.sy)/cs;if(Math.hypot(dx,dy)>.4){const k=(Math.round(Math.atan2(dy,dx)/(Math.PI/4))+8)%8,[dc,dr]=[[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]][k];if(lab){ptr.pv=[dr,dc]}else{swap(ptr.r,ptr.c,dr,dc);ptr=null}}else if(lab)ptr.pv=null}
+ if(ptr.mode==='swap'){ptr.px=p.x;ptr.py=p.y;const dx=(p.x-ptr.sx)/cs,dy=(p.y-ptr.sy)/cs;if(Math.hypot(dx,dy)>.4){const k=(Math.round(Math.atan2(dy,dx)/(Math.PI/4))+8)%8,[dc,dr]=[[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]][k];if(lab&&LABM==='p'){ptr.pv=[dr,dc]}else{swap(ptr.r,ptr.c,dr,dc);ptr=null}}else if(lab&&LABM==='p')ptr.pv=null}
  else{const a=Math.atan2(p.y-cy,p.x-cx);let d=a-ptr.last;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;ptr.acc+=d;ptr.last=a;rot=ptr.acc}});
 function up(){if(ptr&&ptr.mode==='swap'&&ptr.pv&&lab){const m=ptr;ptr=null;swap(m.r,m.c,m.pv[0],m.pv[1]);return}if(ptr&&ptr.mode==='rot'){let q=Math.round(rot/(Math.PI/2));if(q===0&&Math.abs(rot)>.45)q=Math.sign(rot);if(lab&&labDone)q=0;rotQ=q;rotT=q*Math.PI/2;if(lab&&q%4)labCommit(cg());rotAnim=true;dragRot=false;if(q)sfx.rot()}ptr=null}
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',()=>{if(ptr&&ptr.mode==='swap')ptr.pv=null;up()});
@@ -1439,7 +1457,7 @@ function labHint(){if(!lab||labBusy())return;const g=cg(),k=lKey(g);let m=null;c
  else{const D=lSolve(g,9,12000);if(D>0){for(const o of lMoves(g)){if(lSolve(o.g,D-1,12000)===D-1){m=o;break}}}else if(D===-1){labDead=true;msg=tr('labDead');msgT=99;return}}
  if(!m){msg=tr('labHintNo');msgT=3;return}labHintMv=m;labHinted=true;idle=99;anaT=0;ana=analyse();msg=tr(m.t==='s'?'glow':'rotate');msgT=2.6}
 function labCheck(){labChk=false;if(!G.flat().some(Boolean))return;const D=lSolve(cg(),9,6000);if(D===-1){labDead=true;msg=tr('labDead');msgT=99;sfx.nope()}}
-function labWin(){labDone=true;const st=labStars(labN,labMoves,labHinted),o=labSave[labN],better=!o||st>o.st||st===o.st&&labMoves<o.m;if(better){labSave[labN]={m:labMoves,st};ls.set('sqx_lab',JSON.stringify(labSave))}
+function labWin(){labDone=true;const st=labStars(labN,labMoves,labHinted),o=labSave[labN],better=!o||st>o.st||st===o.st&&labMoves<o.m;if(better){labSave[labN]={m:labMoves,st};ls.set(LABM==='p'?'sqx_lab_p':'sqx_lab',JSON.stringify(labSave))}
  sfx.fin();say(tr('labWinT'));if(st===3)perfStart(tr('labWinT'),'★★★');setTimeout(()=>{if(!lab)return;labWinShow(st)},st===3?2400:900)}
 function labWinShow(st){$('lwStars').textContent='★'.repeat(st)+'☆'.repeat(3-st);$('lwRes').textContent=tr('labRes',labMoves,labPar(labN));
  $('lwNote').textContent=(labHinted?tr('labHinted')+' · ':'')+(st===3?tr('labPar3'):st===2?tr('labPar2',labPar(labN)):tr('labPar1',labPar(labN)));
@@ -1453,6 +1471,59 @@ function labMenu(){const e=$('labBest');if(e)e.textContent=labTotal()?tr('labSta
 $('playLab').onclick=()=>{labSelRender();openModal('mLabSel')};$('undob').onclick=labUndo;$('resetb').onclick=labRestart;$('lvlsb').onclick=()=>{labSelRender();openModal('mLabSel')};
 $('lwNext').onclick=()=>{closeModals();startLab(Math.min(LABS.length,labN+1))};$('lwRetry').onclick=()=>{closeModals();labLoad(labN,true)};$('lwLv').onclick=()=>{labSelRender();openModal('mLabSel')};
 addEventListener('keydown',e=>{if(lab&&screen==='play'&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();labUndo()}});labMenu();
+// ==== LAB modes: with or without the move preview. Own progress, stars and leaderboard for each.
+let LABM=(()=>{try{return ls.get('sqx_labm','f')==='p'?'p':'f'}catch(e){return'f'}})();
+const labSaveF=labSave,labSaveP=(()=>{try{const o=JSON.parse(ls.get('sqx_lab_p','{}'));return o&&typeof o==='object'?o:{}}catch(e){return{}}})();
+labSave=LABM==='p'?labSaveP:labSaveF;
+function pvOn(){return lab&&LABM==='p'}
+{const X={en:{lmT:'CHOOSE YOUR LAB',lmP:'Same puzzles, two ways to play. Each way has its own progress, stars and leaderboard.',lmFreeT:'NO PREVIEW',lmFreeD:'Pure puzzle: picture the result in your head. Gems move the moment you drag them.',lmPrevT:'WITH PREVIEW',lmPrevD:'Hold a gem, or turn the board, without letting go: a small board shows what would happen. Let go to play it, go back to cancel.',lmProg:'{0} / {1} ★',lmNow:'Playing: {0}',lmChange:'Change mode',lbBtn:'Leaderboard',lbT:'LAB LEADERBOARD',lbRule:'Ranked by total stars, then fewest moves.',lbRow:'{0}★ · {1} moves',lbMine:'Your total: {0}★ · {1} moves · {2} solved',lbNone:'Nobody yet. Solve a puzzle to get on the board!',lbOff:'The online leaderboard is in the web and Windows versions.',lbLoad:'Loading…',lbSlow:'Leaderboard unreachable. Try again later.',lbSetup:'The leaderboard is not ready yet.',lbSend:'SUBMIT MY TOTAL',lbSent:'Submitted!',lbKept:'Your better total is already on the board.',lbRej:'Rejected.',lbNeed:'Solve at least one puzzle first.',lbIni2:'Enter 2–3 letters or digits.',lbTabF:'No preview',lbTabP:'With preview'},
+fr:{lmT:'CHOISIS TON LAB',lmP:'Les mêmes énigmes, deux façons de jouer. Chaque mode a sa propre progression, ses étoiles et son classement.',lmFreeT:'SANS APERÇU',lmFreeD:'Énigme pure : imagine le résultat dans ta tête. Les gemmes bougent dès que tu les fais glisser.',lmPrevT:'AVEC APERÇU',lmPrevD:'Maintiens une gemme, ou tourne le plateau, sans relâcher : un petit plateau montre ce qui se passerait. Relâche pour jouer, reviens en arrière pour annuler.',lmProg:'{0} / {1} ★',lmNow:'Mode : {0}',lmChange:'Changer de mode',lbBtn:'Classement',lbT:'CLASSEMENT LAB',lbRule:'Classé par total d’étoiles, puis par nombre de coups le plus faible.',lbRow:'{0}★ · {1} coups',lbMine:'Ton total : {0}★ · {1} coups · {2} résolues',lbNone:'Personne pour l’instant. Résous une énigme pour entrer au classement !',lbOff:'Le classement en ligne est dans les versions web et Windows.',lbLoad:'Chargement…',lbSlow:'Classement inaccessible. Réessaie plus tard.',lbSetup:'Le classement n’est pas encore prêt.',lbSend:'ENVOYER MON TOTAL',lbSent:'Envoyé !',lbKept:'Ton meilleur total est déjà au classement.',lbRej:'Refusé.',lbNeed:'Résous d’abord au moins une énigme.',lbIni2:'Entre 2 à 3 lettres ou chiffres.',lbTabF:'Sans aperçu',lbTabP:'Avec aperçu'},
+sv:{lmT:'VÄLJ DIN LAB',lmP:'Samma pussel, två sätt att spela. Varje sätt har egen framgång, egna stjärnor och egen topplista.',lmFreeT:'UTAN FÖRHANDSVISNING',lmFreeD:'Rent pussel: föreställ dig resultatet i huvudet. Ädelstenarna flyttas så fort du drar dem.',lmPrevT:'MED FÖRHANDSVISNING',lmPrevD:'Håll en ädelsten, eller vrid brädet, utan att släppa: ett litet bräde visar vad som skulle hända. Släpp för att spela draget, gå tillbaka för att avbryta.',lmProg:'{0} / {1} ★',lmNow:'Spelar: {0}',lmChange:'Byt läge',lbBtn:'Topplista',lbT:'LAB-TOPPLISTA',lbRule:'Rankad efter totalt antal stjärnor, sedan minst antal drag.',lbRow:'{0}★ · {1} drag',lbMine:'Din summa: {0}★ · {1} drag · {2} lösta',lbNone:'Ingen ännu. Lös ett pussel för att hamna på listan!',lbOff:'Topplistan online finns i webb- och Windows-versionerna.',lbLoad:'Laddar…',lbSlow:'Topplistan kan inte nås. Försök igen senare.',lbSetup:'Topplistan är inte klar än.',lbSend:'SKICKA MIN SUMMA',lbSent:'Skickat!',lbKept:'Din bättre summa ligger redan på listan.',lbRej:'Nekad.',lbNeed:'Lös minst ett pussel först.',lbIni2:'Ange 2–3 bokstäver eller siffror.',lbTabF:'Utan förhandsvisning',lbTabP:'Med förhandsvisning'},
+es:{lmT:'ELIGE TU LAB',lmP:'Los mismos puzles, dos formas de jugar. Cada forma tiene su propio progreso, estrellas y clasificación.',lmFreeT:'SIN VISTA PREVIA',lmFreeD:'Puzle puro: imagina el resultado en tu cabeza. Las gemas se mueven al instante al arrastrarlas.',lmPrevT:'CON VISTA PREVIA',lmPrevD:'Mantén una gema, o gira el tablero, sin soltar: un tablero pequeño muestra lo que pasaría. Suelta para jugarlo, vuelve atrás para cancelar.',lmProg:'{0} / {1} ★',lmNow:'Jugando: {0}',lmChange:'Cambiar modo',lbBtn:'Clasificación',lbT:'CLASIFICACIÓN LAB',lbRule:'Ordenada por estrellas totales y, después, por menos movimientos.',lbRow:'{0}★ · {1} movs.',lbMine:'Tu total: {0}★ · {1} movs. · {2} resueltos',lbNone:'Nadie todavía. ¡Resuelve un puzle para entrar!',lbOff:'La clasificación en línea está en las versiones web y Windows.',lbLoad:'Cargando…',lbSlow:'Clasificación inaccesible. Inténtalo más tarde.',lbSetup:'La clasificación aún no está lista.',lbSend:'ENVIAR MI TOTAL',lbSent:'¡Enviado!',lbKept:'Tu mejor total ya está en la clasificación.',lbRej:'Rechazado.',lbNeed:'Resuelve al menos un puzle primero.',lbIni2:'Escribe 2–3 letras o cifras.',lbTabF:'Sin vista previa',lbTabP:'Con vista previa'},
+zh:{lmT:'选择你的实验室',lmP:'同样的谜题，两种玩法。每种玩法都有各自的进度、星星和排行榜。',lmFreeT:'无预览',lmFreeD:'纯粹的谜题：在脑中想象结果。拖动宝石时它们立即移动。',lmPrevT:'有预览',lmPrevD:'按住宝石或旋转棋盘且不松手：小棋盘会显示结果。松手即执行，拖回原处则取消。',lmProg:'{0} / {1} ★',lmNow:'当前：{0}',lmChange:'切换模式',lbBtn:'排行榜',lbT:'实验室排行榜',lbRule:'按总星数排名，其次按步数最少。',lbRow:'{0}★ · {1} 步',lbMine:'你的总计：{0}★ · {1} 步 · 已解 {2} 题',lbNone:'还没有人。解开一道题就能上榜！',lbOff:'在线排行榜仅在网页版和 Windows 版中提供。',lbLoad:'加载中…',lbSlow:'无法连接排行榜，请稍后再试。',lbSetup:'排行榜尚未就绪。',lbSend:'提交我的总计',lbSent:'已提交！',lbKept:'你更好的成绩已在榜上。',lbRej:'已拒绝。',lbNeed:'请先解开至少一道题。',lbIni2:'请输入 2–3 个字母或数字。',lbTabF:'无预览',lbTabP:'有预览'},
+ro:{lmT:'ALEGE-ȚI LAB-UL',lmP:'Aceleași puzzle-uri, două feluri de a juca. Fiecare are progres, stele și clasament proprii.',lmFreeT:'FĂRĂ PREVIZUALIZARE',lmFreeD:'Puzzle pur: îți imaginezi rezultatul în minte. Gemele se mută imediat ce le tragi.',lmPrevT:'CU PREVIZUALIZARE',lmPrevD:'Ține apăsată o gemă, sau rotește tabla, fără să dai drumul: o tablă mică arată ce s-ar întâmpla. Dă drumul ca să joci mutarea, întoarce-te ca s-o anulezi.',lmProg:'{0} / {1} ★',lmNow:'Joci: {0}',lmChange:'Schimbă modul',lbBtn:'Clasament',lbT:'CLASAMENT LAB',lbRule:'Ordonat după totalul de stele, apoi după cele mai puține mutări.',lbRow:'{0}★ · {1} mutări',lbMine:'Totalul tău: {0}★ · {1} mutări · {2} rezolvate',lbNone:'Încă nimeni. Rezolvă un puzzle ca să intri în clasament!',lbOff:'Clasamentul online e în versiunile web și Windows.',lbLoad:'Se încarcă…',lbSlow:'Clasamentul nu poate fi accesat. Încearcă mai târziu.',lbSetup:'Clasamentul nu e încă gata.',lbSend:'TRIMITE TOTALUL MEU',lbSent:'Trimis!',lbKept:'Totalul tău mai bun e deja în clasament.',lbRej:'Respins.',lbNeed:'Rezolvă întâi cel puțin un puzzle.',lbIni2:'Scrie 2–3 litere sau cifre.',lbTabF:'Fără previzualizare',lbTabP:'Cu previzualizare'}};
+ for(const k in X)if(L[k])Object.assign(L[k],X[k])}
+const labTot=sv=>{let s=0,m=0,n=0;for(const k in sv){const o=sv[k];if(o&&o.st){s+=o.st;m+=o.m||0;n++}}return{s,m,n}};
+const lmName=m=>tr(m==='p'?'lmPrevT':'lmFreeT');
+function lmRender(){const mk=(id,sv)=>{const t=labTot(sv);$(id).textContent=t.n?tr('lmProg',t.s,LABS.length*3):''};mk('lmFreeS',labSaveF);mk('lmPrevS',labSaveP);
+ $('lmFree').style.borderColor=LABM==='f'?'rgba(197,139,255,.8)':'';$('lmPrev').style.borderColor=LABM==='p'?'rgba(197,139,255,.8)':'';
+ $('lmNow').textContent=tr('lmNow',lmName(LABM));$('lmChange').textContent=tr('lmChange');$('lmBoard').innerHTML=TROPHY+' '+tr('lbBtn');$('lmBoard2').innerHTML=TROPHY+' '+tr('lbBtn');
+ $('lbF').textContent=tr('lbTabF');$('lbP').textContent=tr('lbTabP')}
+function labSetMode(m){LABM=m==='p'?'p':'f';ls.set('sqx_labm',LABM);labSave=LABM==='p'?labSaveP:labSaveF;labMenu();lmRender()}
+{const sr=labSelRender;window.labSelRender=function(){sr.apply(this,arguments);lmRender()}}
+$('playLab').onclick=()=>{lmRender();openModal('mLabMode')};
+$('lmChange').onclick=()=>{closeModals();lmRender();openModal('mLabMode')};
+for(const[id,m]of[['lmFree','f'],['lmPrev','p']])$(id).onclick=()=>{labSetMode(m);closeModals();labSelRender();openModal('mLabSel')};
+// leaderboards (public builds only: they live in Supabase)
+const LB={rows:{lp:[],lf:[]},st:'idle',view:'f',at:0,msg:''};
+async function lbLoad(){if(!SBON){LB.st='off';lbRender();return}LB.st='loading';lbRender();
+ try{const r=await fetch(SB.url+'/rest/v1/rpc/squarit_labboards',{method:'POST',headers:sbH(),body:'{}',cache:'no-store'});if(r.status===404)LB.st='setup';else if(!r.ok)throw 0;else{const j=await r.json();LB.rows.lp=j.lp||[];LB.rows.lf=j.lf||[];LB.st='ready';LB.at=Date.now()}}catch(e){LB.st='slow'}lbRender()}
+async function labPost(m,ini){const t=labTot(m==='p'?labSaveP:labSaveF);if(!SBON||t.n<1||ini.length<2)return null;
+ const r=await fetch(SB.url+'/rest/v1/rpc/submit_lab',{method:'POST',headers:sbH(),body:JSON.stringify({p_mode:m==='p'?'lp':'lf',p_initials:ini,p_stars:t.s,p_moves:t.m,p_solved:t.n,p_pid:(typeof AN==='object'&&AN.pid)||''})});
+ if(r.status===404)return -3;if(!r.ok)throw new Error('sb '+r.status);return Number(await r.json())}
+function lbRender(){const k=LB.view==='p'?'lp':'lf',ol=$('lbOl');ol.textContent='';ol.className='lb lab';
+ $('lbF').setAttribute('aria-pressed',LB.view==='f');$('lbP').setAttribute('aria-pressed',LB.view==='p');
+ const note=t=>{const li=document.createElement('li');li.className='note';li.textContent=t;ol.appendChild(li)};
+ const myIni=cleanIni(ls.get('sqx_ini',''));const t=labTot(LB.view==='p'?labSaveP:labSaveF);
+ $('lbForm').hidden=!SBON;$('lbIni').value=$('lbIni').value||myIni;
+ $('lbMine').textContent=t.n?tr('lbMine',t.s,t.m,t.n):'';
+ if(LB.st==='off')note(tr('lbOff'));else if(LB.st==='loading')note(tr('lbLoad'));else if(LB.st==='slow')note(tr('lbSlow'));else if(LB.st==='setup')note(tr('lbSetup'));
+ else if(!LB.rows[k].length)note(tr('lbNone'));
+ else LB.rows[k].slice(0,10).forEach((r,i)=>{const li=document.createElement('li');li.className=(String(r.initials)===myIni?'me ':'')+(i===0?'first':'');
+  for(const[c,v]of[['rk',String(i+1)],['ini',String(r.initials).slice(0,3)],['sc',tr('lbRow',r.stars,r.moves)]]){const e=document.createElement('span');e.className=c;if(c==='rk'&&i===0){e.innerHTML=TROPHY}else e.textContent=v;li.appendChild(e)}ol.appendChild(li)});
+ $('lbSt').textContent=LB.msg||''}
+function lbOpen(){closeModals();LB.view=LABM;LB.msg='';lmRender();lbRender();openModal('mLabBoard');if(Date.now()-LB.at>45000||LB.st!=='ready')lbLoad()}
+$('lmBoard').onclick=lbOpen;$('lmBoard2').onclick=lbOpen;
+$('lbF').onclick=()=>{LB.view='f';LB.msg='';lbRender()};$('lbP').onclick=()=>{LB.view='p';LB.msg='';lbRender()};
+$('lbForm').onsubmit=async e=>{e.preventDefault();const v=cleanIni($('lbIni').value);if(v.length<2){LB.msg=tr('lbIni2');lbRender();return}
+ if(!labTot(labSaveF).n&&!labTot(labSaveP).n){LB.msg=tr('lbNeed');lbRender();return}
+ ls.set('sqx_ini',v);LB.msg=tr('lbLoad');lbRender();
+ try{const a=await labPost('f',v),b=await labPost('p',v),all=[a,b].filter(x=>x!==null);LB.msg=all.includes(-3)?tr('lbSetup'):all.length&&all.every(x=>x===-2)?tr('lbRej'):all.includes(1)?tr('lbSent'):tr('lbKept');await lbLoad()}catch(er){LB.msg=tr('lbSlow')}lbRender()};
+// after every solved puzzle the new total goes to the board by itself when the player has initials saved
+{const w0=labWin;window.labWin=function(){const r=w0.apply(this,arguments);try{const ini=cleanIni(ls.get('sqx_ini',''));if(SBON&&ini.length>=2)labPost(LABM,ini).then(()=>{LB.at=0}).catch(()=>{})}catch(e){}return r}}
+{const a0=applyLang;window.applyLang=function(){const r=a0.apply(this,arguments);try{lmRender();if(!$('mLabBoard').hidden)lbRender()}catch(e){}return r}}
+lmRender();labMenu();
+
 // ==== BATTLE: two boards side by side. Each player's game state is swapped into the globals for update/draw,
 // so all RACE rules, effects and sounds work unchanged. Combos send grey stones to the opponent.
 const BKEYS=['G','score','combo','cleared','dropT','drops','over','phase','rot','rotAnim','rotT','rotQ','dragRot','lastClear','idle','anaT','ana','msg','msgT','pop','popT','endT','tkT','shake','fuseT','fuseF','ptr','elapsed','cx','cy'];
@@ -2497,7 +2568,7 @@ zh:{pvT:'预览',pvIdle:'按住不放即可预览结果',pvNo:'无法组成方�
 ro:{pvT:'PREVIZUALIZARE',pvIdle:'Ține apăsată o mutare ca să vezi rezultatul',pvNo:'Niciun pătrat: nu e permis',pvClear:'Tablă golită!',pvLeft:'Au rămas {0} geme',pvSame:'Nu se schimbă nimic'}};
 for(const k in X)if(L[k])Object.assign(L[k],X[k])}
 let PV={k:'',g:null,st:'',mk:null,a:0};
-function pvCalc(){PV.mk=null;if(!lab||labDone||screen!=='play'||!ptr||labBusy()&&!dragRot)return null;const g=cg();
+function pvCalc(){PV.mk=null;if(!pvOn()||labDone||screen!=='play'||!ptr||labBusy()&&!dragRot)return null;const g=cg();
  if(ptr.mode==='swap'){if(!ptr.pv)return null;const[dr,dc]=ptr.pv,r2=ptr.r+dr,c2=ptr.c+dc;PV.mk=[ptr.r,ptr.c,r2,c2];const k='s'+ptr.r+','+ptr.c+','+r2+','+c2+'|'+lKey(g);if(k===PV.k)return PV;PV.k=k;
   if(r2<0||c2<0||r2>=N||c2>=N||g[r2][c2]==null||g[ptr.r][ptr.c]==null){PV.k='';return null}
   const h=lCl(g),t=h[ptr.r][ptr.c];h[ptr.r][ptr.c]=h[r2][c2];h[r2][c2]=t;
@@ -2507,7 +2578,7 @@ function pvCalc(){PV.mk=null;if(!lab||labDone||screen!=='play'||!ptr||labBusy()&
  return null}
 function pvGeo(){const sR=W/2-bw/2-10;if(sR>=130){const m=Math.max(8,Math.min(Math.floor(cs*.5),Math.floor((sR-34)/N)));return{side:1,m,x:cx+bw/2+24,y:cy-bw/2+26}}
  const top=cy+bw/2+46,av=H-top-34,m=Math.min(Math.floor(cs*.42),Math.floor(av/N),Math.floor((W-40)/N));if(m<7)return null;return{side:0,m,x:W/2-m*N/2,y:top+18}}
-function pvDraw(){if(!lab||screen!=='play'||!spr||!spr.length)return;const P=pvCalc(),G0=pvGeo();if(!G0)return;
+function pvDraw(){if(!pvOn()||screen!=='play'||!spr||!spr.length)return;const P=pvCalc(),G0=pvGeo();if(!G0)return;
  PV.a+=((P?1:0)-PV.a)*.35;if(!G0.side&&PV.a<.02)return;const{m,x,y}=G0,w=m*N;ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);
  // marks on the main board: the two gems being swapped
  if(P&&PV.mk&&!rot){const x0=cx-bw/2,y0=cy-bw/2;ctx.lineWidth=3;ctx.strokeStyle=P.st==='no'?'rgba(255,110,110,.95)':'rgba(255,224,112,.95)';for(const[r,c]of[[PV.mk[0],PV.mk[1]],[PV.mk[2],PV.mk[3]]]){rr(x0+c*cs+2,y0+r*cs+2,cs-4,cs-4,cs*.2);ctx.stroke()}}
