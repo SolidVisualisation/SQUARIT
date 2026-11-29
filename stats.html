@@ -57,6 +57,13 @@ td .dot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right
 .pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:.78rem;font-weight:700}
 .r-win,.r-p1{background:rgba(77,210,106,.18);color:#7ef59a}.r-lose,.r-over,.r-p2{background:rgba(255,74,90,.16);color:#ff8a95}.r-quit,.r-left{background:rgba(154,154,200,.16);color:#c4c4ea}.r-ok{background:rgba(77,210,106,.18);color:#7ef59a}.r-no{background:rgba(255,74,90,.16);color:#ff8a95}.ban{border:1px solid var(--line);background:none;color:var(--fg);border-radius:999px;padding:3px 10px;font:700 .8rem Rajdhani,sans-serif;cursor:pointer}.ban.arm{background:var(--red);border-color:var(--red);color:#fff}.ban:focus-visible{outline:2px solid #fff}
 .r-done{background:rgba(255,154,60,.18);color:#ffbe7a}
+.btn.sec{display:inline-flex;align-items:center;gap:7px}.badge{background:var(--red);color:#fff;border-radius:999px;font:900 .72rem Orbitron,sans-serif;padding:2px 7px;min-width:20px;text-align:center}
+.mveil{position:fixed;inset:0;z-index:50;background:var(--bg);overflow:auto;padding:max(14px,env(safe-area-inset-top,0px)) 14px 40px}
+.mpanel{max-width:1100px;margin:0 auto;display:grid;gap:14px}.mpanel .mh{display:flex;align-items:center;justify-content:space-between;gap:12px}.mpanel h2{margin:0;font:900 1.3rem Orbitron,sans-serif}
+.alert{border-radius:14px;padding:12px 16px;font-weight:700;border:1px solid var(--line);background:var(--panel)}.alert.bad{border-color:var(--red);background:rgba(255,74,90,.12);color:#ffb3bb}.alert.warn{border-color:var(--orange);background:rgba(255,154,60,.12);color:#ffcf9c}.alert.ok{border-color:var(--green);background:rgba(77,210,106,.1);color:#9af0b0}
+.s-bypass{background:rgba(255,74,90,.2);color:#ff8a95}.s-guessing{background:rgba(255,154,60,.2);color:#ffbe7a}.s-verified{background:rgba(77,210,106,.18);color:#7ef59a}.s-app{background:rgba(58,160,255,.18);color:#8cc8ff}.s-unknown,.s-other{background:rgba(154,154,200,.16);color:#c4c4ea}
+button.ban{border:1px solid var(--line);background:var(--panel2);color:var(--fg);border-radius:999px;padding:3px 10px;font:700 .8rem Rajdhani,sans-serif;cursor:pointer}button.ban.arm{background:var(--red);border-color:var(--red)}
+.mpanel .note{text-align:left;margin:0}
 [hidden]{display:none!important}
 </style></head><body>
 <div class="wrap">
@@ -65,6 +72,7 @@ td .dot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right
  <div class="sp"></div>
  <div class="seg" id="range" role="group" aria-label="Period" hidden><button data-d="7">7 days</button><button data-d="30" aria-pressed="true">30 days</button><button data-d="90">90 days</button><button data-d="3650">All time</button></div>
  <button class="btn" id="refresh" type="button" hidden>Refresh</button>
+ <button class="btn sec" id="secBtn" type="button" hidden><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.4 3.1 8.2 7.5 9.5 4.4-1.3 7.5-5.1 7.5-9.5V6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m8.8 12 2.4 2.4 4.2-4.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Security <span class="badge" id="secBadge" hidden></span></button>
  <span class="upd" id="upd"></span>
 </header>
 
@@ -108,6 +116,16 @@ td .dot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right
  <p class="note">Players are counted by an anonymous random id stored on each device, so one person on two devices counts twice. Players can switch stats off in Settings. <button class="btn" id="lock" type="button" style="margin-left:8px">Forget passphrase</button></p>
 </main>
 </div>
+<div class="mveil" id="secWin" hidden role="dialog" aria-modal="true" aria-labelledby="secT"><div class="mpanel">
+ <div class="mh"><h2 id="secT">Security watch</h2><button class="btn" id="secX" type="button">Close</button></div>
+ <div class="alert" id="secAlert" role="status"></div>
+ <div class="kpis" id="secK"></div>
+ <section class="card"><h3>Possible break-ins</h3><p class="sub">Visits and games on the public website that did not pass the tester code (the code screen was missing or skipped). Newest first.</p><div class="tbl"><table id="tByp"></table></div></section>
+ <section class="card"><h3>Wrong code attempts</h3><p class="sub">Every time someone typed a tester code on the public website. Only the attempt number and the length are kept, never the text. Newest first.</p><div class="tbl"><table id="tAtt"></table></div></section>
+ <section class="card"><h3>Devices</h3><p class="sub">Every device seen in this period and what it did with the code. Banning a device deletes its scores and blocks it from posting scores or LAB totals; it does not stop it from opening the website.</p><div class="tbl"><table id="tDev"></table></div></section>
+ <section class="card"><h3>Countries</h3><p class="sub">Country comes from the visitor's network (a VPN shows the VPN's country). The IP address itself is never stored.</p><div class="tbl"><table id="tCty"></table></div></section>
+ <p class="note">How this works: a visit is a possible break-in when it reached the game without the tester code, or played a game while the code screen was still up. A visitor who only sits at the code screen is listed as "unverified", not as a break-in. Windows app users and the claude.ai copy never see the code screen. Someone who edits the page can also switch this tracking off, so this watch catches careless visitors, not a determined one. Only the last 90 days are kept. For real blocking, put the site behind a private repo or a login.</p>
+</div></div>
 <script>
 const SB={url:'https://nhdlnjxiokcsmzoulnhj.supabase.co',key:'sb_publishable_wYlkvG_iod6sRc96jMTzzQ_K-ugu6iF'};
 const $=id=>document.getElementById(id);
@@ -214,9 +232,37 @@ async function loadSubs(){let D;try{D=await rpc('squarit_subs',{p_key:key})}catc
   const a=document.createElement('td'),b=document.createElement('button');b.type='button';b.className='ban';b.textContent=x.banned?'Unban':'Ban';
   b.onclick=async()=>{if(!x.banned&&!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Confirm ban?';setTimeout(()=>{b.classList.remove('arm');b.textContent='Ban'},4000);return}b.disabled=true;try{await rpc('squarit_ban',{p_key:key,p_pid:x.pid,p_ban:!x.banned});loadSubs()}catch(e){b.disabled=false;b.textContent='Failed'}};
   if(x.pid)a.appendChild(b);tr.appendChild(a);tb.appendChild(tr)}t.appendChild(tb)}
-async function load(){if(!key)return;$('upd').textContent='Loading…';try{const S=await fetchStats(key,days);render(S);loadSubs()}catch(e){$('upd').textContent='';if(/passphrase/i.test(e.message)){store.del('sqs_key');key='';$('gate').hidden=false;$('dash').hidden=true;$('err').textContent='Wrong passphrase.'}else if(/function|schema cache|does not exist/i.test(e.message)){$('gate').hidden=false;$('err').textContent='The stats function is not set up in Supabase yet.'}else{$('err').textContent='Could not load stats: '+e.message;$('gate').hidden=false}}}
+async function load(){if(!key)return;$('upd').textContent='Loading…';try{const S=await fetchStats(key,days);render(S);loadSubs();loadSec()}catch(e){$('upd').textContent='';if(/passphrase/i.test(e.message)){store.del('sqs_key');key='';$('gate').hidden=false;$('dash').hidden=true;$('err').textContent='Wrong passphrase.'}else if(/function|schema cache|does not exist/i.test(e.message)){$('gate').hidden=false;$('err').textContent='The stats function is not set up in Supabase yet.'}else{$('err').textContent='Could not load stats: '+e.message;$('gate').hidden=false}}}
 $('gf').addEventListener('submit',e=>{e.preventDefault();key=$('pk').value.trim();$('err').textContent='';if($('rem').checked)store.set('sqs_key',key);load()});
 document.querySelectorAll('#range button').forEach(b=>{b.setAttribute('aria-pressed',+b.dataset.d===days);b.onclick=()=>{days=+b.dataset.d;store.set('sqs_days',days);document.querySelectorAll('#range button').forEach(x=>x.setAttribute('aria-pressed',x===b));load()}});
+// ---- security window
+const CCN=(()=>{try{return new Intl.DisplayNames(['en'],{type:'region'})}catch(e){return null}})();
+const ccName=c=>!c||c==='??'?'Unknown':(c+' · '+((CCN&&(()=>{try{return CCN.of(c)}catch(e){return ''}})())||c));
+const fmtAt=t=>new Date(t).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const STAT={bypass:'Broke in',guessing:'Guessing',verified:'Verified tester',app:'Windows app',unknown:'Unverified',other:'Other'};
+function secTable(id,head,rows,empty){const t=$(id);t.innerHTML='';const th=document.createElement('thead'),tr=document.createElement('tr');head.forEach(h=>{const e=document.createElement('th');e.textContent=h;tr.appendChild(e)});th.appendChild(tr);t.appendChild(th);const tb=document.createElement('tbody');
+ if(!rows.length){const r=document.createElement('tr'),d=document.createElement('td');d.colSpan=head.length;d.className='empty';d.textContent=empty;r.appendChild(d);tb.appendChild(r)}
+ for(const cells of rows){const r=document.createElement('tr');for(const c of cells){const d=document.createElement('td');if(c instanceof Node)d.appendChild(c);else d.textContent=c==null?'':String(c);r.appendChild(d)}tb.appendChild(r)}t.appendChild(tb)}
+function pill(cls,txt){const p=document.createElement('span');p.className='pill '+cls;p.textContent=txt;return p}
+function banBtn(x,reload){const b=document.createElement('button');b.type='button';b.className='ban';b.textContent=x.banned?'Unban':'Ban';
+ b.onclick=async()=>{if(!x.banned&&!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Confirm ban?';setTimeout(()=>{b.classList.remove('arm');b.textContent='Ban'},4000);return}b.disabled=true;try{await rpc('squarit_ban',{p_key:key,p_pid:x.pid_full,p_ban:!x.banned});reload()}catch(e){b.disabled=false;b.textContent='Failed'}};return b}
+async function loadSec(open){let D;try{D=await rpc('squarit_security',{p_key:key,p_days:days})}catch(e){$('secBtn').hidden=false;$('secBadge').hidden=true;if(open){$('secAlert').className='alert warn';$('secAlert').textContent=/function|schema cache|does not exist/i.test(e.message)?'The security function is not set up in Supabase yet. Run security.sql once in the SQL editor.':'Could not load: '+e.message;$('secK').innerHTML=''}return}
+ $('secBtn').hidden=false;const k=D.kpi||{},bad=(k.bypass_devices||0),gs=(k.guessers||0),n=bad+gs;$('secBadge').hidden=!n;$('secBadge').textContent=n;
+ const per=days>=3650?'in the last 90 days':'in the last '+days+' days';const A=$('secAlert');
+ const cc=[...new Set((D.bypass||[]).map(x=>x.cc||'??'))].map(ccName).join(', ');
+ if(bad){A.className='alert bad';A.textContent='⚠ '+bad+' device'+(bad===1?'':'s')+' reached the game without the tester code '+per+(cc?' · from '+cc:'')+'.'}
+ else if(gs){A.className='alert warn';A.textContent=gs+' device'+(gs===1?'':'s')+' typed wrong codes and never got in '+per+'. No bypass seen.'}
+ else{A.className='alert ok';A.textContent='No break-in attempts detected '+per+'.'}
+ const items=[['Bypass devices',nf(bad),nf(k.bypass_events)+' visits or games without the code','--red'],['Wrong attempts',nf(k.fails),nf(k.fail_devices)+' device'+(k.fail_devices===1?'':'s'),'--orange'],['Still guessing',nf(gs),'wrong code, never passed','--gold'],['Verified testers',nf(k.verified),'passed the code','--green'],['Unverified web',nf(k.web_unknown),'seen on the website, no code event','--blue'],['Banned devices',nf(D.banned),'in total','--purple']];
+ $('secK').innerHTML='';for(const[l,v,d,c]of items){const e=document.createElement('div');e.className='kpi';e.style.setProperty('--c','var('+c+')');e.innerHTML='<div class="l"></div><div class="v"></div><div class="d"></div>';e.querySelector('.l').textContent=l;e.querySelector('.v').textContent=v;e.querySelector('.d').textContent=d;$('secK').appendChild(e)}
+ const rl=()=>loadSec(true);
+ secTable('tByp',['When','Device','Country','Time zone','What','Device type','Language','Build',''],(D.bypass||[]).map(x=>[fmtAt(x.at),'#'+x.pid,ccName(x.cc),x.tz||'',x.ev==='session'?'Opened the game':'Played '+(MODE[x.mode]?ml(x.mode):(x.mode||'a game')),x.dev||'',x.lang||'',x.build||'',banBtn(x,rl)]),'No bypass seen.');
+ secTable('tAtt',['When','Device','Country','Result','Attempt #','Length typed','Build',''],(D.attempts||[]).map(x=>[fmtAt(x.at),'#'+x.pid,ccName(x.cc),pill(x.result==='ok'?'r-ok':'r-no',x.result==='ok'?'code accepted':'wrong code'),x.n,x.len,x.build||'',banBtn(x,rl)]),'No code attempts recorded yet.');
+ secTable('tDev',['Last seen','Device','Status','Country','Time zone','Type','Visits','Games','Wrong tries','Banned',''],(D.devices||[]).map(x=>[fmtAt(x.last_at),'#'+x.pid,pill('s-'+x.status,STAT[x.status]||x.status),ccName(x.cc),x.tz||'',(x.plat||'')+(x.dev?' · '+x.dev:''),x.sessions,x.games,x.fails,x.banned?'yes':'',banBtn(x,rl)]),'No devices in this period.');
+ secTable('tCty',['Country','Devices','Events','Wrong attempts','Bypass events'],(D.countries||[]).map(x=>[ccName(x.cc),x.devices,x.events,x.fails||'',x.bypass||'']),'No data.')}
+$('secBtn').onclick=()=>{$('secWin').hidden=false;document.body.style.overflow='hidden';loadSec(true)};
+const secClose=()=>{$('secWin').hidden=true;document.body.style.overflow=''};$('secX').onclick=secClose;
+$('secWin').addEventListener('click',e=>{if(e.target===$('secWin'))secClose()});addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('secWin').hidden)secClose()});
 $('refresh').onclick=load;$('lock').onclick=()=>{store.del('sqs_key');location.reload()};
 if(key)load();
 </script>

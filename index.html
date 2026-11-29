@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="squarit-build" content="202611292328"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><meta name="squarit-build" content="202611292339"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>[hidden]{display:none!important}html,body{margin:0}</style>
-<meta name="squarit-build" content="202611292328">
+<meta name="squarit-build" content="202611292339">
 <meta name="robots" content="noindex,nofollow">
 <style>html.gated body>*:not(#gate){visibility:hidden!important}#gate{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#241a55,#08081a 70%);font-family:Rajdhani,"Trebuchet MS",sans-serif;color:#fff;padding:16px}
 #gate form{box-sizing:border-box;width:min(360px,100%);padding:26px 22px;border-radius:20px;background:rgba(20,18,48,.95);border:1px solid rgba(255,210,77,.5);box-shadow:0 12px 40px rgba(0,0,0,.6);text-align:center}
@@ -13,10 +13,14 @@
 // private test: the public website asks for a tester code once per browser (the Windows app and the claude.ai copy skip it)
 (function(){var H='ccc851458fd50ac791e5a570977965c446cda6fd0c87705560e644e342d37afd';try{if(!/github\.io$/.test(location.hostname)||/Electron/i.test(navigator.userAgent)||localStorage.getItem('sqx_gate')===H)return}catch(e){}
  document.documentElement.classList.add('gated');
+ var fails=0,GU='https://nhdlnjxiokcsmzoulnhj.supabase.co',GK='sb_publishable_wYlkvG_iod6sRc96jMTzzQ_K-ugu6iF';
+ function pid(){var p='';try{p=localStorage.getItem('sqx_pid')||''}catch(e){}if(!/^[a-z0-9]{12,40}$/.test(p)){p=Array.from(crypto.getRandomValues(new Uint8Array(12))).map(function(b){return(b%36).toString(36)}).join('');try{localStorage.setItem('sqx_pid',p)}catch(e){}}return p}
+ // security log: one row per code attempt (result + attempt number + length only; the typed text is never sent)
+ function glog(res,len){try{var m=document.querySelector('meta[name=squarit-build]');fetch(GU+'/rest/v1/events',{method:'POST',headers:{apikey:GK,'Content-Type':'application/json',Prefer:'return=minimal'},keepalive:true,body:JSON.stringify({pid:pid(),sid:'gate',ev:'gate',mode:'gate',result:res,plat:'web',build:m?String(m.content).slice(0,16):null,extra:{n:fails+(res==='ok'?1:0),len:Math.min(99,len)}})}).catch(function(){})}catch(e){}}
  function hex(b){return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0')}).join('')}
  function show(){var d=document.createElement('div');d.id='gate';d.innerHTML='<form autocomplete="off"><h1>SQUAR<b>IT</b></h1><p>Private test. Enter your tester code.</p><input id="gateIn" type="password" placeholder="Tester code" aria-label="Tester code"><button type="submit">ENTER</button><p class="err" id="gateErr"></p></form>';document.body.appendChild(d);var f=d.querySelector('form'),i=d.querySelector('input');setTimeout(function(){i.focus()},50);
   f.addEventListener('keydown',function(e){e.stopPropagation()},true);
-  f.onsubmit=function(e){e.preventDefault();var v=i.value.trim().toLowerCase();crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)).then(function(b){if(hex(b)===H){try{localStorage.setItem('sqx_gate',H)}catch(_){}d.remove();document.documentElement.classList.remove('gated')}else{f.classList.remove('no');void f.offsetWidth;f.classList.add('no');document.getElementById('gateErr').textContent='Wrong code';i.select()}})}}
+  f.onsubmit=function(e){e.preventDefault();var v=i.value.trim().toLowerCase();crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)).then(function(b){if(hex(b)===H){glog('ok',v.length);try{localStorage.setItem('sqx_gate',H)}catch(_){}d.remove();document.documentElement.classList.remove('gated')}else{fails++;glog('fail',v.length);f.classList.remove('no');void f.offsetWidth;f.classList.add('no');document.getElementById('gateErr').textContent='Wrong code';i.select()}})}}
  if(document.body)show();else document.addEventListener('DOMContentLoaded',show)})();
 </script>
 <title>Squarit</title>
@@ -1860,7 +1864,9 @@ if($('dPlay'))$('dPlay').onclick=()=>{ls.set('sqx_dseen',DK());closeModals();sta
 const AN={on:ls.get('sqx_stats','1')!=='0',cur:null,pid:(()=>{let p=ls.get('sqx_pid','');if(!/^[a-z0-9]{12,40}$/.test(p)){p=[...crypto.getRandomValues(new Uint8Array(12))].map(b=>(b%36).toString(36)).join('');ls.set('sqx_pid',p)}return p})(),sid:[...crypto.getRandomValues(new Uint8Array(10))].map(b=>(b%36).toString(36)).join('')};
 const anPlat=()=>/Electron/i.test(navigator.userAgent)?'windows':/github\.io$/.test(location.hostname)?'web':location.protocol==='file:'?'file':'other';
 const anDev=()=>{let c=false;try{c=matchMedia('(pointer:coarse)').matches}catch(e){}return c?(Math.min(window.screen.width,window.screen.height)>=600?'tablet':'phone'):'desktop'};
+const anGate=()=>{try{return ls.get('sqx_gate','')==='ccc851458fd50ac791e5a570977965c446cda6fd0c87705560e644e342d37afd'?'1':document.getElementById('gate')?'p':'0'}catch(e){return'0'}};
 function anSend(row){if(!AN.on||!SB.url||!SB.key)return;const b=Object.assign({pid:AN.pid,sid:AN.sid,plat:anPlat(),dev:anDev(),lang:lang,build:((document.querySelector('meta[name=squarit-build]')||{}).content||'').slice(0,16)},row);
+ if(b.plat==='web')b.extra=Object.assign({g:anGate()},b.extra||{});
  try{fetch(SB.url+'/rest/v1/events',{method:'POST',headers:Object.assign(sbH(),{Prefer:'return=minimal'}),body:JSON.stringify(b),keepalive:true}).catch(()=>{})}catch(e){}}
 function anStart(mode){anEnd('quit');AN.cur={mode,t:performance.now(),lt:performance.now(),mc:0,in:{}}}
 const anRace=()=>({drops,spd:+(START_T/interval()).toFixed(1),fill:G.flat().filter(Boolean).length});
