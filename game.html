@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="squarit-build" content="202611292325"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><meta name="squarit-build" content="202611292328"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>[hidden]{display:none!important}html,body{margin:0}</style>
-<meta name="squarit-build" content="202611292325">
+<meta name="squarit-build" content="202611292328">
 <meta name="robots" content="noindex,nofollow">
 <style>html.gated body>*:not(#gate){visibility:hidden!important}#gate{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#241a55,#08081a 70%);font-family:Rajdhani,"Trebuchet MS",sans-serif;color:#fff;padding:16px}
 #gate form{box-sizing:border-box;width:min(360px,100%);padding:26px 22px;border-radius:20px;background:rgba(20,18,48,.95);border:1px solid rgba(255,210,77,.5);box-shadow:0 12px 40px rgba(0,0,0,.6);text-align:center}
@@ -2576,23 +2576,60 @@ function pvCalc(){PV.mk=null;if(!pvOn()||labDone||screen!=='play'||!ptr||labBusy
   PV.g=lRes(h);PV.st='ok';return PV}
  if(ptr.mode==='rot'){let q=Math.round(rot/(Math.PI/2));if(q===0&&Math.abs(rot)>.45)q=Math.sign(rot);q=((q%4)+4)%4;if(!q)return null;const k='r'+q+'|'+lKey(g);if(k===PV.k)return PV;PV.k=k;PV.g=lRes(rotP(lCl(g),q));PV.st=lKey(PV.g)===lKey(g)?'same':'ok';return PV}
  return null}
-function pvGeo(){const sR=W/2-bw/2-10;if(sR>=130){const m=Math.max(8,Math.min(Math.floor(cs*.5),Math.floor((sR-34)/N)));return{side:1,m,x:cx+bw/2+24,y:cy-bw/2+26}}
- const top=cy+bw/2+46,av=H-top-34,m=Math.min(Math.floor(cs*.42),Math.floor(av/N),Math.floor((W-40)/N));if(m<7)return null;return{side:0,m,x:W/2-m*N/2,y:top+18}}
-function pvDraw(){if(!pvOn()||screen!=='play'||!spr||!spr.length)return;const P=pvCalc(),G0=pvGeo();if(!G0)return;
- PV.a+=((P?1:0)-PV.a)*.35;if(!G0.side&&PV.a<.02)return;const{m,x,y}=G0,w=m*N;ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);
- // marks on the main board: the two gems being swapped
+{const X2={'en': {'pvBest': 'Good move! {0} to go.', 'pvWin': 'Brilliant, that clears the board!', 'pvMeh': 'Hmm. Still {0} to go. No progress.', 'pvBad': 'Careful! That makes it worse: {0} to go.', 'pvDead': 'No! After that nothing can clear the board.', 'pvUnk': 'Hard to say… this one is risky.', 'pvNo2': 'That swap makes no square, so it isn’t allowed.', 'pvSame2': 'That changes nothing.', 'pvIdle2': 'Hold a move and I’ll tell you what I think.'}, 'fr': {'pvBest': 'Bon coup ! Encore {0} à jouer.', 'pvWin': 'Génial, ça vide le plateau !', 'pvMeh': 'Hmm. Encore {0} à jouer. Pas de progrès.', 'pvBad': 'Attention ! Ça empire : encore {0}.', 'pvDead': 'Non ! Après ça, plus rien ne peut vider le plateau.', 'pvUnk': 'Difficile à dire… c’est risqué.', 'pvNo2': 'Cet échange ne fait aucun carré : interdit.', 'pvSame2': 'Ça ne change rien.', 'pvIdle2': 'Maintiens un coup et je te dirai ce que j’en pense.'}, 'sv': {'pvBest': 'Bra drag! {0} kvar.', 'pvWin': 'Briljant, det tömmer brädet!', 'pvMeh': 'Hmm. Fortfarande {0} kvar. Ingen framgång.', 'pvBad': 'Se upp! Det gör det värre: {0} kvar.', 'pvDead': 'Nej! Efter det kan inget tömma brädet.', 'pvUnk': 'Svårt att säga… det är riskabelt.', 'pvNo2': 'Bytet ger ingen kvadrat, så det är inte tillåtet.', 'pvSame2': 'Det ändrar ingenting.', 'pvIdle2': 'Håll kvar ett drag så säger jag vad jag tycker.'}, 'es': {'pvBest': '¡Buen movimiento! Faltan {0}.', 'pvWin': '¡Genial, vacía el tablero!', 'pvMeh': 'Hmm. Aún faltan {0}. Sin progreso.', 'pvBad': '¡Cuidado! Empeora: faltan {0}.', 'pvDead': '¡No! Después de eso nada puede vaciar el tablero.', 'pvUnk': 'Difícil de decir… es arriesgado.', 'pvNo2': 'Ese cambio no hace cuadrado, no está permitido.', 'pvSame2': 'Eso no cambia nada.', 'pvIdle2': 'Mantén un movimiento y te diré qué pienso.'}, 'zh': {'pvBest': '好棋！还差 {0} 步。', 'pvWin': '太棒了，棋盘清空了！', 'pvMeh': '嗯……还差 {0} 步，没有进展。', 'pvBad': '小心！变糟了：还差 {0} 步。', 'pvDead': '不行！这样之后就无法清空棋盘了。', 'pvUnk': '很难说……有风险。', 'pvNo2': '这样交换组不成方块，不允许。', 'pvSame2': '这没有任何变化。', 'pvIdle2': '按住一步，我来告诉你我的看法。'}, 'ro': {'pvBest': 'Mutare bună! Mai sunt {0}.', 'pvWin': 'Genial, golește tabla!', 'pvMeh': 'Hmm. Tot {0} mai sunt. Niciun progres.', 'pvBad': 'Atenție! E mai rău: mai sunt {0}.', 'pvDead': 'Nu! După asta nimic nu mai poate goli tabla.', 'pvUnk': 'Greu de spus… e riscant.', 'pvNo2': 'Schimbul nu face pătrat, deci nu e permis.', 'pvSame2': 'Asta nu schimbă nimic.', 'pvIdle2': 'Ține apăsată o mutare și îți spun ce cred.'}};for(const k in X2)if(L[k])Object.assign(L[k],X2[k])}
+function pvSolve(g,maxD,cap){if(lKey(g)===lE)return 0;let L=[g];const seen=new Set([lKey(g)]);for(let d=1;d<=maxD;d++){const nx=[];for(const s of L)for(const m of lMoves(s)){const k=lKey(m.g);if(k===lE)return d;if(seen.has(k))continue;seen.add(k);nx.push(m.g);if(seen.size>cap)return -2}L=nx;if(!L.length)return -1}return -2}
+// the Professor's verdict: moves still needed before vs after (exact search; -1 = nothing can clear the board any more, -2 = too big to tell)
+const PVD={k:'',d:0};
+function pvJudge(cur,h){const c=PVC.k===lKey(cur)&&PVC.m[lKey(h)];return c||pvJudge0(cur,h)}
+const PVC={k:'',m:{}};
+// while the board rests, the Professor already studies every move (one at a time) so his answer is instant when the player holds one
+function pvWarm(){const g=cg(),k=lKey(g);if(PVC.k===k)return;PVC.k=k;PVC.m={};const list=lMoves(g);let i=0;const step=()=>{if(PVC.k!==k||!pvOn()||i>=list.length)return;const o=list[i++],hk=lKey(o.g);if(!PVC.m[hk])PVC.m[hk]=pvJudge0(g,o.g);setTimeout(step,40)};setTimeout(step,350)}
+function pvJudge0(cur,h){const ck=lKey(cur),hk=lKey(h);if(hk===lE)return{t:'Win',d:0};
+ const i=labPath.indexOf(ck);if(i>=0&&labPath[i+1]===hk)return{t:'Best',d:labPath.length-2-i};
+ if(PVD.k!==ck){PVD.k=ck;PVD.d=pvSolve(cur,14,60000)}
+ const d=pvSolve(h,14,60000);if(d===-1)return{t:'Dead',d};if(d<0)return{t:'Unk',d};
+ if(PVD.d>=0){if(d<PVD.d)return{t:'Best',d};if(d===PVD.d)return{t:'Meh',d};return{t:'Bad',d}}
+ return{t:'Unk',d}}
+function pvGeo(){const sR=W/2-bw/2-10;
+ if(sR>=150){const m=Math.max(8,Math.min(Math.floor(cs*.5),Math.floor((sR-46)/N)));return{side:1,m,pw:Math.max(N*m+20,Math.min(sR-26,250)),x:cx+bw/2+16,y:cy-bw/2}}
+ const top=cy+bw/2+46,av=H-top-6,pw=W-24,m=Math.min(Math.floor(cs*.42),Math.floor((av-52)/N),Math.floor(pw*.36/N));if(m<7)return null;return{side:0,m,pw,x:12,y:top}}
+function pvDraw(){if(!pvOn()||screen!=='play'||!spr||!spr.length)return;if(!ptr&&!labBusy()&&!labDone&&!over)try{pvWarm()}catch(e){}const P=pvCalc(),Q=pvGeo();if(!Q)return;
+ PV.a+=((P?1:0)-PV.a)*.35;if(!Q.side&&PV.a<.02)return;
+ if(P&&P.st==='ok'&&PV.vk!==PV.k){PV.vk=PV.k;PV.vd=pvJudge(cg(),P.g)}if(!P)PV.vk='';
+ const{m,pw,x,y}=Q,w=m*N;ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);
+ // outlines on the main board: the two gems being swapped
  if(P&&PV.mk&&!rot){const x0=cx-bw/2,y0=cy-bw/2;ctx.lineWidth=3;ctx.strokeStyle=P.st==='no'?'rgba(255,110,110,.95)':'rgba(255,224,112,.95)';for(const[r,c]of[[PV.mk[0],PV.mk[1]],[PV.mk[2],PV.mk[3]]]){rr(x0+c*cs+2,y0+r*cs+2,cs-4,cs-4,cs*.2);ctx.stroke()}}
- ctx.globalAlpha=G0.side?.55+.45*PV.a:PV.a;
- ctx.fillStyle='#0b0b20';rr(x-10,y-26,w+20,w+(G0.side?62:56),12);ctx.fill();ctx.strokeStyle=P&&P.st==='no'?'rgba(255,110,110,.7)':'rgba(201,168,255,.45)';ctx.lineWidth=1.5;ctx.stroke();
- ctx.fillStyle='#c9a8ff';ctx.font='800 '+Math.max(10,Math.round(m*.62))+'px '+FF;ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.fillText(tr('pvT'),x+w/2,y-9);
- ctx.fillStyle='rgba(255,255,255,.05)';rr(x,y,w,w,6);ctx.fill();
- const g=P?P.g:cg();ctx.globalAlpha*=P?1:.28;
- for(let r=0;r<N;r++)for(let c=0;c<N;c++){const v=g[r][c];if(v==null)continue;const sp=spr[v>=0&&v<spr.length?v:0];if(sp)ctx.drawImage(sp,x+c*m,y+r*m,m,m)}
- ctx.globalAlpha=G0.side?.55+.45*PV.a:PV.a;
- let t=tr('pvIdle'),col='rgba(255,255,255,.55)';if(P){if(P.st==='no'){t=tr('pvNo');col='#ff8a8a'}else if(P.st==='same'){t=tr('pvSame');col='#ffd24d'}else{const n=P.g.flat().filter(v=>v!=null).length;t=n?tr('pvLeft',n):tr('pvClear');col=n?'#bfe9ff':'#7dffb0'}}
- let fz=Math.max(10,Math.round(m*.56));ctx.font='700 '+fz+'px '+FF;const tw=ctx.measureText(t).width;if(tw>w+16){fz=Math.max(9,Math.floor(fz*(w+16)/tw));ctx.font='700 '+fz+'px '+FF}ctx.fillStyle=col;ctx.fillText(t,x+w/2,y+w+fz+10);
- if(P&&P.st==='no'){ctx.strokeStyle='rgba(255,110,110,.8)';ctx.lineWidth=Math.max(3,m*.35);ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x+w*.3,y+w*.3);ctx.lineTo(x+w*.7,y+w*.7);ctx.moveTo(x+w*.7,y+w*.3);ctx.lineTo(x+w*.3,y+w*.7);ctx.stroke()}
- ctx.restore()}
+ // what the Professor says
+ let key='pvIdle2',tone='idle',n=0;
+ if(P){if(P.st==='no'){key='pvNo2';tone='bad'}else if(P.st==='same'){key='pvSame2';tone='meh'}else if(PV.vd){key='pv'+PV.vd.t;n=PV.vd.d;tone={Win:'good',Best:'good',Meh:'meh',Bad:'bad',Dead:'bad',Unk:'meh'}[PV.vd.t]}}
+ const TC={good:['#7dffb0','#e9fff1','#0f5a31'],meh:['#ffd24d','#fff6d8','#6b4a00'],bad:['#ff8a8a','#ffeaea','#7a1620'],idle:['rgba(201,168,255,.6)','#f1ecff','#2a2260']}[tone];
+ const text=tr(key,n),side=!!Q.side,fs=side?14:13,R=side?21:18;ctx.font='700 '+fs+'px '+FF;
+ const bd=side?{x:x+14+R*2+14,w:pw-(14+R*2+14)-12}:null;
+ // layout
+ let bx,bwid,by,py,ph,bsx,bsy;
+ if(side){bsx=x+(pw-w)/2;bsy=y+34;const capY=bsy+w+16;const rowY=capY+14;bwid=bd.w;const ln=wrapTxt(text,bwid-18);const bh=ln.length*fs*1.25+14;ph=Math.max(R*2.6,bh+6);bx=bd.x;by=rowY+4;py=rowY+ph-2;Q.cap=capY;Q.row=rowY;Q.rh=ph;Q.ln=ln;Q.bh=bh;Q.ph=34+w+30+ph+14}
+ else{bsx=x+12;bsy=y+32;const rx=bsx+w+16;bwid=x+pw-12-rx;const ln=wrapTxt(text,bwid-16);const bh=ln.length*fs*1.25+12;Q.ln=ln;Q.bh=bh;bx=rx;by=bsy+R*2.2+8;Q.cap=bsy+w+14;Q.row=bsy;Q.ph=32+Math.max(w+22,R*2.2+8+bh+10)}
+ const Hh=Q.ph;
+ ctx.globalAlpha=side?.6+.4*PV.a:PV.a;
+ ctx.fillStyle='#0b0b20';rr(x,y,pw,Hh,14);ctx.fill();ctx.strokeStyle=P?TC[0]:'rgba(201,168,255,.45)';ctx.lineWidth=1.5;ctx.stroke();
+ ctx.save();ctx.beginPath();rr(x,y,pw,Hh,14);ctx.clip();
+ ctx.fillStyle='#c9a8ff';ctx.font='800 '+Math.max(11,Math.round(m*.55))+'px '+FF;ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.fillText(tr('pvT'),x+pw/2,y+22);
+ ctx.fillStyle='rgba(255,255,255,.05)';rr(bsx,bsy,w,w,6);ctx.fill();
+ const g=P?P.g:cg();const ga=ctx.globalAlpha;ctx.globalAlpha=ga*(P?1:.28);
+ for(let r=0;r<N;r++)for(let c=0;c<N;c++){const v=g[r][c];if(v==null)continue;const sp=spr[v>=0&&v<spr.length?v:0];if(sp)ctx.drawImage(sp,bsx+c*m,bsy+r*m,m,m)}
+ ctx.globalAlpha=ga;
+ if(P&&P.st==='no'){ctx.strokeStyle='rgba(255,110,110,.8)';ctx.lineWidth=Math.max(3,m*.35);ctx.lineCap='round';ctx.beginPath();ctx.moveTo(bsx+w*.3,bsy+w*.3);ctx.lineTo(bsx+w*.7,bsy+w*.7);ctx.moveTo(bsx+w*.7,bsy+w*.3);ctx.lineTo(bsx+w*.3,bsy+w*.7);ctx.stroke()}
+ if(P&&P.st!=='no'){const left=P.g.flat().filter(v=>v!=null).length;ctx.fillStyle=left?'#bfe9ff':'#7dffb0';ctx.font='700 '+Math.max(10,Math.round(m*.5))+'px '+FF;ctx.textAlign='center';ctx.fillText(left?tr('pvLeft',left):tr('pvClear'),bsx+w/2,bsy+w+(side?16:14))}
+ // the Professor and his speech bubble
+ let ppx,ppy;if(side){ppx=x+14+R;ppy=Q.row+Q.rh/2-R*.1}else{ppx=bx+R+2;ppy=bsy+R*1.05}
+ const sav={st:AI.st,hx:AI.hx,hy:AI.hy,smile:AI.smile,blink:AI.blink,mv:AI.mv};
+ try{Object.assign(AI,{st:'lift',hx:bsx+w/2,hy:bsy+w/2,smile:tone==='good'?.34:tone==='idle'?.14:0,blink:0,mv:1});ctx.save();ctx.beginPath();ctx.rect(ppx-R*1.6,ppy-R*1.5,R*3.2,side?R*2.6:R*2.5);ctx.clip();drawProf(ppx,ppy,R*.95);ctx.restore()}finally{Object.assign(AI,sav)}
+ const bH=Q.bh;let bX=side?bx:bx,bY=side?Q.row+Math.max(2,(Q.rh-bH)/2):bsy+R*2.2+6;
+ ctx.fillStyle=TC[1];rr(bX,bY,bwid,bH,10);ctx.fill();ctx.strokeStyle=TC[0];ctx.lineWidth=1.5;ctx.stroke();
+ ctx.beginPath();if(side){ctx.moveTo(bX+.5,bY+bH/2-6);ctx.lineTo(bX-7,bY+bH/2);ctx.lineTo(bX+.5,bY+bH/2+6)}else{const tx=ppx+R*1.1;ctx.moveTo(bX+Math.min(bwid-14,Math.max(10,ppx-bX)),bY+.5);ctx.lineTo(bX+Math.min(bwid-14,Math.max(10,ppx-bX))+6,bY-7);ctx.lineTo(bX+Math.min(bwid-14,Math.max(10,ppx-bX))+12,bY+.5)}
+ ctx.fillStyle=TC[1];ctx.fill();
+ ctx.fillStyle=TC[2];ctx.font='700 '+fs+'px '+FF;ctx.textAlign='left';ctx.textBaseline='middle';Q.ln.forEach((l,i)=>ctx.fillText(l,bX+9,bY+7+fs*.62+i*fs*1.25));
+ ctx.restore();ctx.restore()}
 {const d0=draw;window.draw=function(){d0.apply(this,arguments);try{pvDraw()}catch(e){}}}
 
 // Battle bubbles: a line already on screen switches language together with the interface
