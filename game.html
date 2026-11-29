@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="squarit-build" content="202611292108"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><meta name="squarit-build" content="202611292240"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>[hidden]{display:none!important}html,body{margin:0}</style>
-<meta name="squarit-build" content="202611292108">
+<meta name="squarit-build" content="202611292240">
 <meta name="robots" content="noindex,nofollow">
 <style>html.gated body>*:not(#gate){visibility:hidden!important}#gate{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#241a55,#08081a 70%);font-family:Rajdhani,"Trebuchet MS",sans-serif;color:#fff;padding:16px}
 #gate form{box-sizing:border-box;width:min(360px,100%);padding:26px 22px;border-radius:20px;background:rgba(20,18,48,.95);border:1px solid rgba(255,210,77,.5);box-shadow:0 12px 40px rgba(0,0,0,.6);text-align:center}
@@ -2467,6 +2467,8 @@ function skTick(dt){if(!skMode())return;const el=elapsed,ok=phase==='idle'&&!rot
  SK.T-=dt;const cap=el<180?1:2;if(SK.T<=0&&n<cap&&ok&&cnt>=N*N*.3){const pool=[];each((m,r,c)=>{if(skPlain(m)&&r>0&&!G[r-1][c])pool.push(m)});if(pool.length){const m=pool[Math.floor(Math.random()*pool.length)];m.sk={t:0,T:5+Math.random()*2,throws:0,ph:Math.random()*6,arm:0,laugh:0,dir:1};if(!mute){tone(98,0,.4,'sine',.08);tone(392,.05,.2,'triangle',.03)}if(!SK.tip){SK.tip=true;msg=HWT(1);msgT=4.5}}SK.T=4}}
 {const u0=update;window.update=function(dt){u0(dt);try{each(m=>{if(!m.th)return;const T=m.th;T.t+=dt;const p=Math.min(1,T.t/T.d),e=p*p*(3-2*p);m.x=T.x0+(T.x1-T.x0)*e;m.y=T.y0+(T.y1-T.y0)*e-T.h*Math.sin(Math.PI*p);m.vy=0;if(p>=1){m.x=T.x1;m.y=T.y1;delete m.th}});skTick(dt)}catch(e){}}}
 {const r0=restart;restart=function(){const r=r0.apply(this,arguments);skReset();return r}}
+// LAB: the dead-end message used to expire after 99 s and the normal instructions came back; keep it while the board is stuck
+{const u0=update;window.update=function(dt){u0(dt);if(lab&&labDead&&screen==='play'&&!labDone){msg=tr('labDead');msgT=Math.max(msgT,1)}}}
 function skeleton(x,y,s,S,ph){const C='#f2eee0',K='#3a3530',bob=RM?0:Math.sin(clock*2.4+ph)*s*.02,laugh=S&&S.laugh>0?Math.abs(Math.sin(clock*22))*s*.05:0,arm=S?S.arm:0,dir=S?S.dir:1;ctx.save();ctx.translate(x,y+bob);ctx.lineCap='round';ctx.lineJoin='round';
  const bone=(x1,y1,x2,y2,w)=>{ctx.strokeStyle=K;ctx.lineWidth=w+Math.max(1.5,s*.03);ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.strokeStyle=C;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke()};
  // legs dangling over the gem
