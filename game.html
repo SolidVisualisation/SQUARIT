@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="squarit-build" content="202611302020"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><meta name="squarit-build" content="202611302102"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>[hidden]{display:none!important}html,body{margin:0}</style>
-<meta name="squarit-build" content="202611302020">
+<meta name="squarit-build" content="202611302102">
 <meta name="robots" content="noindex,nofollow">
 <style>html.gated body>*:not(#gate){visibility:hidden!important}#gate{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#241a55,#08081a 70%);font-family:Rajdhani,"Exo 2","Trebuchet MS",sans-serif;color:#fff;padding:16px}
 #gate form{box-sizing:border-box;width:min(360px,100%);padding:26px 22px;border-radius:20px;background:rgba(20,18,48,.95);border:1px solid rgba(255,210,77,.5);box-shadow:0 12px 40px rgba(0,0,0,.6);text-align:center}
@@ -1240,7 +1240,7 @@ addEventListener('resize',layout);layout();setStyle(gemStyle);refreshBoards();in
 
 function pC(x,y,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,Math.max(.1,r),0,6.3);ctx.fill()}
 // ==== ATTRACT MODE: after 30 s idle on the menu, the Professor plays RACE; any touch/click/key returns to the menu ====
-let demo=false,demoEndT=0,lastInput=0;const AI={st:'think',t:2,hx:0,hy:0,tx:0,ty:0,mv:null,smile:0,blink:0,nextBlink:3,press:0,spin:null,look:[0,0]};
+const DS=1.9;let demo=false,demoEndT=0,lastInput=0;const AI={st:'think',t:2,hx:0,hy:0,tx:0,ty:0,mv:null,smile:0,blink:0,nextBlink:3,press:0,spin:null,look:[0,0]};
 const DEMO_IDLE=30;
 function anyModalOpen(){return[...document.querySelectorAll('.modal')].some(m=>!m.hidden)}
 // ---- the Professor's thoughts (speech bubble), per language; falls back to English
@@ -1306,11 +1306,11 @@ function demoTick(dt){
  if(!demo)return;
  // the professor's face
  AI.smile=Math.max(0,AI.smile-dt);AI.blink=Math.max(0,AI.blink-dt);AI.nextBlink-=dt;if(AI.nextBlink<=0){AI.blink=.13;AI.nextBlink=2.5+Math.random()*3.5}
- AI.qT=Math.max(0,AI.qT-dt);if(tutOn()&&AI.qT<=0&&clock-AI.qAt>.35&&!over){const T=TUT[lang]||TUT.en,t=T[AI.tut++];AI.q=t;AI.qT=1.6+t.length*.045;AI.qAt=clock}{let n=0;for(const row of G)for(const m of row)if(m&&m.cr&&m.cr.k!=='hog'&&!m.d)n++;if(!over&&n>(AI.cats||0)){quip('catSee',1,true);AI.catTip=clock+3.6}AI.cats=n;if(n&&AI.catTip&&clock>AI.catTip){AI.catTip=0;quip('catTip',.85,true)}if(n&&!over&&clock-AI.qAt>7)quip(Math.random()<.5?'catSee':'catTip',.025)}if(combo>=2&&combo>AI.lastCombo)quip('combo',.75);AI.lastCombo=combo;
+ AI.qT=Math.max(0,AI.qT-dt);if(tutOn()&&AI.qT<=0&&clock-AI.qAt>.35&&!over){const T=TUT[lang]||TUT.en,t=T[AI.tut++];AI.q=t;AI.qT=(1.6+t.length*.045)*1.3;AI.qAt=clock}{let n=0;for(const row of G)for(const m of row)if(m&&m.cr&&m.cr.k!=='hog'&&!m.d)n++;if(!over&&n>(AI.cats||0)){quip('catSee',1,true);AI.catTip=clock+3.6}AI.cats=n;if(n&&AI.catTip&&clock>AI.catTip){AI.catTip=0;quip('catTip',.85,true)}if(n&&!over&&clock-AI.qAt>7)quip(Math.random()<.5?'catSee':'catTip',.025)}if(combo>=2&&combo>AI.lastCombo)quip('combo',.75);AI.lastCombo=combo;
  if(!over&&clock-AI.dangerAt>8&&G[1].some(Boolean)){AI.dangerAt=clock;quip('danger',.6)}
  if(!over&&clock-AI.qAt>8+Math.random()*30)quip('idle',.02);
  // hand eases towards its target
- const k=Math.min(1,dt*(AI.st==='drag'?14:7));AI.hx+=(AI.tx-AI.hx)*k;AI.hy+=(AI.ty-AI.hy)*k;AI.press=Math.max(0,AI.press-dt*3);
+ const k=Math.min(1,dt*(AI.st==='drag'?14:7)/DS);AI.hx+=(AI.tx-AI.hx)*k;AI.hy+=(AI.ty-AI.hy)*k;AI.press=Math.max(0,AI.press-dt*3);
  if(over){if(!demoEndT){demoEndT=clock+3;quip('over')}if(clock>demoEndT)endDemo();return}
  AI.t-=dt;
  if(AI.st==='think'){if(AI.t>0||phase!=='idle'||!settled()||endT>0)return;
@@ -1318,15 +1318,15 @@ function demoTick(dt){
   if(s.length){const cm=AI.cats?critMoves(cg(),s):s,pool=cm!==s&&Math.random()<.75?cm:s;let m=pool[Math.floor(Math.random()*pool.length)];
    // not too strong: now and then he fumbles a swap that doesn't work
    AI.fum=false;if(Math.random()<.12){AI.fum=true;const r=Math.floor(Math.random()*N),c=Math.floor(Math.random()*(N-1));if(G[r][c]&&G[r][c+1])m=[r,c,r,c+1];else m=null}else{AI.smile=1.3;AI.blink=.16;AI.nextBlink=.45;quip('find',.3);const g=cg(),A=g[m[0]][m[1]],B=g[m[2]][m[3]];g[m[0]][m[1]]=B;g[m[2]][m[3]]=A;if(!sqm(g,m[2],m[3])&&sqm(g,m[0],m[1]))m=[m[2],m[3],m[0],m[1]]}
-   if(m){AI.mv=m;const[x,y]=gemXY(m[0],m[1]);AI.tx=x;AI.ty=y;AI.st='reach';AI.t=.55;AI.look=[m[1],m[0]]}else AI.t=.4}
-  else if(ana&&ana.q){const q=ana.q===3?-1:ana.q;AI.spin={q,a0:-Math.PI*.15};const R=bw*.62,a=AI.spin.a0;AI.tx=cx+Math.cos(a)*R;AI.ty=cy+Math.sin(a)*R;AI.st='spinReach';AI.t=.6}
+   if(m){AI.mv=m;const[x,y]=gemXY(m[0],m[1]);AI.tx=x;AI.ty=y;AI.st='reach';AI.t=.55*DS;AI.look=[m[1],m[0]]}else AI.t=.4}
+  else if(ana&&ana.q){const q=ana.q===3?-1:ana.q;AI.spin={q,a0:-Math.PI*.15};const R=bw*.62,a=AI.spin.a0;AI.tx=cx+Math.cos(a)*R;AI.ty=cy+Math.sin(a)*R;AI.st='spinReach';AI.t=.6*DS}
   else AI.t=.5;return}
- if(AI.st==='reach'&&AI.t<=0){AI.press=1;AI.st='press';AI.t=.18;return}
- if(AI.st==='press'&&AI.t<=0){const m=AI.mv,[x,y]=gemXY(m[2],m[3]);AI.tx=x;AI.ty=y;AI.st='drag';AI.t=.22;return}
- if(AI.st==='drag'&&AI.t<=0){const m=AI.mv;if(phase==='idle'&&settled())swap(m[0],m[1],m[2]-m[0],m[3]-m[1]);if(AI.fum)quip('fumble',.85);AI.st='lift';AI.t=.25;AI.ty-=cs*.4;return}
- if(AI.st==='lift'&&AI.t<=0){AI.st='think';AI.t=.75+Math.random()*1.25+(Math.random()<.18?1.6:0);AI.tx=Math.min(W-30,AI.hx+cs*.6);AI.ty=Math.min(H-30,AI.hy+cs*.8);return}
- if(AI.st==='spinReach'&&AI.t<=0){if(phase==='idle'&&settled()){rotQ=AI.spin.q;rotT=AI.spin.q*Math.PI/2;rotAnim=true;sfx.rot();quip('rot',.6)}AI.st='spin';AI.t=.8;AI.spin.t0=clock;AI.press=1;return}
- if(AI.st==='spin'){const u=Math.min(1,(clock-AI.spin.t0)/.8),a=AI.spin.a0+u*AI.spin.q*Math.PI/2,R=bw*.62;AI.tx=AI.hx=cx+Math.cos(a)*R;AI.ty=AI.hy=cy+Math.sin(a)*R;if(AI.t<=0){AI.st='think';AI.t=.9+Math.random()}}}
+ if(AI.st==='reach'&&AI.t<=0){AI.press=1;AI.st='press';AI.t=.18*DS;return}
+ if(AI.st==='press'&&AI.t<=0){const m=AI.mv,[x,y]=gemXY(m[2],m[3]);AI.tx=x;AI.ty=y;AI.st='drag';AI.t=.22*DS;return}
+ if(AI.st==='drag'&&AI.t<=0){const m=AI.mv;if(phase==='idle'&&settled())swap(m[0],m[1],m[2]-m[0],m[3]-m[1]);if(AI.fum)quip('fumble',.85);AI.st='lift';AI.t=.25*DS;AI.ty-=cs*.4;return}
+ if(AI.st==='lift'&&AI.t<=0){AI.st='think';AI.t=(.75+Math.random()*1.25+(Math.random()<.18?1.6:0))*DS;AI.tx=Math.min(W-30,AI.hx+cs*.6);AI.ty=Math.min(H-30,AI.hy+cs*.8);return}
+ if(AI.st==='spinReach'&&AI.t<=0){if(phase==='idle'&&settled()){rotQ=AI.spin.q;rotT=AI.spin.q*Math.PI/2;rotAnim=true;sfx.rot();quip('rot',.6)}AI.st='spin';AI.t=.8*DS;AI.spin.t0=clock;AI.press=1;return}
+ if(AI.st==='spin'){const u=Math.min(1,(clock-AI.spin.t0)/(.8*DS)),a=AI.spin.a0+u*AI.spin.q*Math.PI/2,R=bw*.62;AI.tx=AI.hx=cx+Math.cos(a)*R;AI.ty=AI.hy=cy+Math.sin(a)*R;if(AI.t<=0){AI.st='think';AI.t=(.9+Math.random())*DS}}}
 // white cartoon glove; fingertip at (0,0), pointing up
 function drawGlove(x,y,s,pr){ctx.save();ctx.translate(x,y);ctx.rotate(-.35);const k=1-.12*pr;ctx.scale(s*k,s*k);ctx.lineJoin='round';ctx.lineCap='round';
  ctx.fillStyle='rgba(0,0,0,.28)';ctx.beginPath();ctx.ellipse(.08,1.25,.42,.16,0,0,6.3);ctx.fill();
