@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="squarit-build" content="202611301529"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><meta name="squarit-build" content="202611301728"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>[hidden]{display:none!important}html,body{margin:0}</style>
-<meta name="squarit-build" content="202611301529">
+<meta name="squarit-build" content="202611301728">
 <meta name="robots" content="noindex,nofollow">
 <style>html.gated body>*:not(#gate){visibility:hidden!important}#gate{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#241a55,#08081a 70%);font-family:Rajdhani,"Exo 2","Trebuchet MS",sans-serif;color:#fff;padding:16px}
 #gate form{box-sizing:border-box;width:min(360px,100%);padding:26px 22px;border-radius:20px;background:rgba(20,18,48,.95);border:1px solid rgba(255,210,77,.5);box-shadow:0 12px 40px rgba(0,0,0,.6);text-align:center}
@@ -2694,6 +2694,19 @@ function pvDraw(){if(!pvOn()||screen!=='play'||!spr||!spr.length)return;if(!ptr&
  function setQa(v){qa=v;ls.set('sqx_qa',v?'1':'0');$('qaOn').setAttribute('aria-pressed',v);$('qaOff').setAttribute('aria-pressed',!v);if(!v){ls.set('sqx_q','0');setQ(0,false)}strike=0;nW=0;sW=0}
  $('fpsOn').onclick=()=>setFps(true);$('fpsOff').onclick=()=>setFps(false);$('qaOn').onclick=()=>setQa(true);$('qaOff').onclick=()=>setQa(false);
  setFps(ls.get('sqx_fps','0')==='1');setQa(qa);if(qa){const q0=(+ls.get('sqx_q','0')||0)-1;if(q0>0)setQ(q0,false)}}
+
+// Professor pops up in CHILL when the player keeps rotating with no swap or clear in between
+{const RH={"en": "Keep trying, there IS a way to clear more gems. Trust me!", "fr": "Continue d’essayer, il y a un moyen de vider d’autres gemmes. Fais-moi confiance !", "sv": "Fortsätt försöka, det FINNS ett sätt att rensa fler stenar. Lita på mig!", "es": "¡Sigue intentándolo, SÍ hay una forma de despejar más gemas. ¡Confía en mí!", "zh": "继续尝试，一定还有办法清除更多宝石。相信我！", "ro": "Continuă să încerci, EXISTĂ o cale de a elimina mai multe geme. Ai încredere în mine!", "uk": "Не здавайся, спосіб прибрати більше самоцвітів Є. Повір мені!", "hi": "कोशिश करते रहो, और रत्न साफ़ करने का रास्ता ज़रूर है। मुझ पर भरोसा रखो!"};for(const k in RH)if(L[k])L[k].rotHint=RH[k];
+let rn=0,rLast=-1e9,hideT=0,box=null;
+const st=document.createElement('style');st.textContent='#profTip{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);max-width:min(92vw,460px);display:flex;gap:10px;align-items:center;padding:8px 14px 8px 8px;border-radius:16px;background:rgba(18,20,44,.94);border:1.5px solid #ffd23a;box-shadow:0 6px 24px rgba(0,0,0,.5);color:#fff;font:600 16px/1.25 Rajdhani,"Exo 2",sans-serif;opacity:0;pointer-events:none;transition:opacity .35s,transform .35s;z-index:60}#profTip.on{opacity:1;transform:translate(-50%,0)}#profTip canvas{width:52px;height:52px;flex:none}';document.head.appendChild(st);
+function pthMk(){box=document.createElement('div');box.id='profTip';box.innerHTML='<canvas id="profTipIc" aria-hidden="true"></canvas><span></span>';document.body.appendChild(box)}
+function pthFace(){const c=$('profTipIc');if(!c)return;const D=Math.min(3,window.devicePixelRatio||1),Z=52;c.width=c.height=Math.round(Z*D);const sv=ctx,sav={st:AI.st,hx:AI.hx,hy:AI.hy,smile:AI.smile,blink:AI.blink,mv:AI.mv};ctx=c.getContext('2d');try{ctx.setTransform(D,0,0,D,0,0);Object.assign(AI,{st:'lift',hx:Z/2,hy:Z*.6,smile:.3,blink:0,mv:1});drawProf(Z/2,Z*.47,Z*.34)}finally{ctx=sv;Object.assign(AI,sav)}}
+function pthShow(){if(!box)pthMk();box.lastChild.textContent=tr('rotHint');pthFace();box.classList.add('on');clearTimeout(hideT);hideT=setTimeout(()=>box.classList.remove('on'),6500)}
+const r0=sfx.rot;sfx.rot=function(){try{if(classic&&!demo&&!BT.on&&!lab&&!over&&!(window.tutOn&&tutOn())){rn++;if(rn>=3){rn=0;const n=performance.now();if(n-rLast>45000){rLast=n;pthShow()}}}}catch(e){}return r0.apply(this,arguments)};
+const s0=swap;swap=function(){rn=0;return s0.apply(this,arguments)};
+const c0=clearSq;window.clearSq=function(){rn=0;return c0.apply(this,arguments)};
+const b0=build;build=function(){rn=0;if(box)box.classList.remove('on');return b0.apply(this,arguments)};
+}
 
 $('sbPrev').onclick=()=>{if(sbOff<6){sbOff++;renderScores()}};$('sbNext').onclick=()=>{if(sbOff>0){sbOff--;renderScores()}};$('sbToday').onclick=()=>{sbOff=0;renderScores()};
 let last=0,loopErr=0,rawT=0,rawN=0,capMs=0;const rawA=[];const mExitEl=$('mExit');(function f(t){requestAnimationFrame(f);
