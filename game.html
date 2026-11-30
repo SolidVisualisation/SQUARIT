@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="squarit-build" content="202611302147"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><meta name="squarit-build" content="202611302252"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>[hidden]{display:none!important}html,body{margin:0}</style>
-<meta name="squarit-build" content="202611302147">
+<meta name="squarit-build" content="202611302252">
 <meta name="robots" content="noindex,nofollow">
 <style>html.gated body>*:not(#gate){visibility:hidden!important}#gate{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#241a55,#08081a 70%);font-family:Rajdhani,"Exo 2","Trebuchet MS",sans-serif;color:#fff;padding:16px}
 #gate form{box-sizing:border-box;width:min(360px,100%);padding:26px 22px;border-radius:20px;background:rgba(20,18,48,.95);border:1px solid rgba(255,210,77,.5);box-shadow:0 12px 40px rgba(0,0,0,.6);text-align:center}
@@ -346,7 +346,7 @@ html.nocur,html.nocur *{cursor:none!important}
 <div class="row2"><span data-i="vocR">Voice in Race</span><div class="seg" role="group" aria-label="Voice in Race"><button data-i="on" id="vocOn" aria-pressed="true">On</button><button data-i="off" id="vocOff" aria-pressed="false">Off</button></div></div>
 <div class="row2"><span data-i="vocC">Voice in Chill</span><div class="seg" role="group" aria-label="Voice in Chill"><button data-i="on" id="vocCOn" aria-pressed="false">On</button><button data-i="off" id="vocCOff" aria-pressed="true">Off</button></div></div>
 <div class="row2"><span data-i="mus">Music</span><div class="seg" role="group" aria-label="Music"><button data-i="on" id="musOn" aria-pressed="true">On</button><button data-i="off" id="musOff" aria-pressed="false">Off</button></div></div>
-<div class="row2 vol"><label for="vMus" data-i="volMus">Music volume</label><input type="range" id="vMus" min="0" max="100" step="5" value="100"></div>
+<div class="row2 vol"><label for="vMus" data-i="volMus">Music volume</label><input type="range" id="vMus" min="0" max="100" step="5" value="75"></div>
 <div class="row2 vol"><label for="vSfx" data-i="volSfx">Effects volume</label><input type="range" id="vSfx" min="0" max="100" step="5" value="100"></div>
 <div class="row2 vol"><label for="vVoc" data-i="volVoc">Voice volume</label><input type="range" id="vVoc" min="0" max="100" step="5" value="100"></div>
 <div class="row2 wide"><span data-i="gemStyleL">Gem style</span><div class="seg" role="group" aria-label="Gem style" data-ia="gemStyleL"><button id="gsA" aria-pressed="true" data-i="gemNew">New</button><button id="gsC" aria-pressed="false" data-i="gemClassic">Classic</button><button id="gsP" aria-pressed="false">2008</button></div></div>
@@ -1806,7 +1806,7 @@ function menuBgFrame(dt){if(screen!=='menu'||document.hidden||!spr.length||!spr[
  g.globalAlpha=1;xSnow(g);MB.drawn=true}
 
 // ---- desktop settings: volume sliders, fullscreen, keyboard remapping
-const VOL=(()=>{try{const v=JSON.parse(ls.get('sqx_vol','{}'));return{mus:v.mus??1,sfx:v.sfx??1,voc:v.voc??1}}catch(e){return{mus:1,sfx:1,voc:1}}})();
+const VOL=(()=>{try{const v=JSON.parse(ls.get('sqx_vol','{}'));return{mus:v.mus??.75,sfx:v.sfx??1,voc:v.voc??1}}catch(e){return{mus:.75,sfx:1,voc:1}}})();
 function volSave(){ls.set('sqx_vol',JSON.stringify(VOL))}
 [['vMus','mus'],['vSfx','sfx'],['vVoc','voc']].forEach(([id,k])=>{const el=$(id);if(!el)return;el.value=Math.round(VOL[k]*100);el.addEventListener('input',()=>{VOL[k]=el.value/100;volSave();if(k==='sfx')tone(660,0,.08,'triangle',.12)})});
 {const t0=tone;tone=function(f,a,d,ty,v){if(VOL.sfx<=0.001)return;t0(f,a,d,ty,(v||.15)*VOL.sfx)}}
