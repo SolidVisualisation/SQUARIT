@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="squarit-build" content="202611302317"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><meta name="squarit-build" content="202611302340"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>[hidden]{display:none!important}html,body{margin:0}</style>
-<meta name="squarit-build" content="202611302317">
+<meta name="squarit-build" content="202611302340">
 <meta name="robots" content="noindex,nofollow">
 <style>html.gated body>*:not(#gate){visibility:hidden!important}#gate{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#241a55,#08081a 70%);font-family:Rajdhani,"Exo 2","Trebuchet MS",sans-serif;color:#fff;padding:16px}
 #gate form{box-sizing:border-box;width:min(360px,100%);padding:26px 22px;border-radius:20px;background:rgba(20,18,48,.95);border:1px solid rgba(255,210,77,.5);box-shadow:0 12px 40px rgba(0,0,0,.6);text-align:center}
@@ -2187,7 +2187,7 @@ function bsTick(dt){if(!DAILY||DAYV()!=5||screen!=='play'||over||classic)return;
   n++;const B=m.bomb,was=Math.ceil(B.T-B.t);B.t+=dt;const rem=B.T-B.t;if(rem<=5&&Math.ceil(rem)!==was&&rem>0)tone(rem<=2?1500:1100,0,.05,'square',.035);if(rem<=0&&ok)bsBoom(m,r,c)});
  BS.T-=dt;const cap=1+Math.min(2,Math.floor(el/100));let cnt=0;each(m=>{if(!m.d)cnt++});// only arm bombs when the board is at least 40% full
  if(BS.T<=0&&n<cap&&ok&&cnt<N*N*.4)BS.T=1;
- if(BS.T<=0&&n<cap&&ok){const m=bsPick();if(m){m.bomb={t:0,T:Math.max(8,15-el/40),ph:Math.random()*6};tone(300,0,.08,'triangle',.05);tone(220,.08,.1,'triangle',.05);if(!BS.tip){BS.tip=true;msg=tr('bombTip');msgT=3.5}}BS.T=Math.max(5,13-el/30)}
+ if(BS.T<=0&&n<cap&&ok){const m=bsPick();if(m){m.bomb={t:0,T:Math.min(24,14+el/40),ph:Math.random()*6};tone(300,0,.08,'triangle',.05);tone(220,.08,.1,'triangle',.05);if(!BS.tip){BS.tip=true;msg=tr('bombTip');msgT=3.5}}BS.T=Math.max(5,13-el/30)}
  if(BS.boomT>0)BS.boomT-=dt}
 function bsBomb(x,y,s,rem,ph){ctx.save();ctx.translate(x,y);const hot=rem<=3,wob=hot&&!RM?Math.sin(clock*40)*s*.05:0;ctx.translate(wob,0);
  ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(s*.05,s*.62,s*.5,s*.14,0,0,6.283);ctx.fill();
