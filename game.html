@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="squarit-build" content="202611301728"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><meta name="squarit-build" content="202611302020"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>[hidden]{display:none!important}html,body{margin:0}</style>
-<meta name="squarit-build" content="202611301728">
+<meta name="squarit-build" content="202611302020">
 <meta name="robots" content="noindex,nofollow">
 <style>html.gated body>*:not(#gate){visibility:hidden!important}#gate{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#241a55,#08081a 70%);font-family:Rajdhani,"Exo 2","Trebuchet MS",sans-serif;color:#fff;padding:16px}
 #gate form{box-sizing:border-box;width:min(360px,100%);padding:26px 22px;border-radius:20px;background:rgba(20,18,48,.95);border:1px solid rgba(255,210,77,.5);box-shadow:0 12px 40px rgba(0,0,0,.6);text-align:center}
@@ -1552,7 +1552,7 @@ function bLayout(){const side=W>=H*1.05,gap=Math.max(24,W*.04),bot=side?118:60;l
 function bNewPlayer(i){return{G:null,score:0,combo:0,cleared:0,dropT:1,drops:0,over:false,phase:'idle',rot:0,rotAnim:false,rotT:0,rotQ:0,dragRot:false,lastClear:-99,idle:0,anaT:0,ana:{s:[]},msg:'',msgT:0,pop:'',popT:0,endT:0,tkT:0,shake:0,fuseT:0,fuseF:null,ptr:null,elapsed:0,parts:[],fly:[],cx:0,cy:0,
  cr:6,cc:3,grab:false,pend:0,pendT:0,stun:false,cpuT:2,plan:null,ccx:3,ccy:6,flash:0,sent:0}}
 function bRound(){const pm=(BT.P||[]).map(p=>p&&p.mouse);BT.P=[bNewPlayer(0),bNewPlayer(1)];if(BT.aa)BT.P.forEach((p,i)=>{p.D=BT.aaD[i]});pm.forEach((m,i)=>{if(BT.P[i])BT.P[i].mouse=!!m});bLayout();for(let i=0;i<2;i++){bLoad(i);elapsed=0;build();bSave(i)}BT.st='count';BT.t=3.2;BT.winner=-1;BT.kq=[[],[]];pickTrack()}
-function startBattle(cpu,l){demo=false;lab=false;closeModals();BT.on=true;BT.aa=false;{const r=$('bRe');if(r)r.textContent=tr('bRematch')}BT.cpu=!!cpu;BT.lvl=l||1;BT.touch=BT.cpu;try{BT.touchOnly=matchMedia('(hover:none)').matches}catch(e){BT.touchOnly=false}BT.round=1;BT.wins=[0,0];BT.paused=false;classic=false;hintsOn=false;voice=false;K=4;
+function startBattle(cpu,l){demo=false;lab=false;closeModals();BT.on=true;BT.aa=false;{const r=$('bRe');if(r)r.textContent=tr('bRematch')}BT.cpu=!!cpu;BT.lvl=(l===0||l===1||l===2)?l:1;BT.touch=BT.cpu;try{BT.touchOnly=matchMedia('(hover:none)').matches}catch(e){BT.touchOnly=false}BT.round=1;BT.wins=[0,0];BT.paused=false;classic=false;hintsOn=false;voice=false;K=4;
  screen='battle';$('menu').hidden=true;$('ovl').hidden=true;$('hud').hidden=true;layout();bRound()}
 function bQuit(){BT.on=false;BT.aa=false;{const b=$('aaNew');if(b)b.hidden=true}BT.paused=false;closeModals();toMenu();layout()}
 // ---- grey stones
@@ -1667,7 +1667,7 @@ function drawKeys(i,x0,y,w){const p=BT.P[i],pad=p.lastIn==='pad';ctx.save();cons
 // touch (vs the Professor): pointer input drives player 1's board
 ['pointerdown','pointermove','pointerup','pointercancel'].forEach(ev=>{addEventListener(ev,e=>{if(BT.on&&BT.touch&&BT.P.length&&BT.st==='play'&&!BT.paused){if(ev==='pointerdown'&&BT.P[0])BT.P[0].mouse=true;bLoad(0);BT.ptrIn=true}},true);addEventListener(ev,()=>{if(BT.ptrIn){bSave(0);BT.ptrIn=false}})});
 
-let bLvlSel=Number(ls.get('sqx_blvl','1'))||1;function bLvlSync(){[0,1,2].forEach(i=>$('bl'+i).setAttribute('aria-pressed',i===bLvlSel))}[0,1,2].forEach(i=>$('bl'+i).onclick=()=>{bLvlSel=i;ls.set('sqx_blvl',i);bLvlSync()});bLvlSync();
+let bLvlSel=[0,1,2].includes(Number(ls.get('sqx_blvl','1')))?Number(ls.get('sqx_blvl','1')):1;function bLvlSync(){[0,1,2].forEach(i=>$('bl'+i).setAttribute('aria-pressed',i===bLvlSel))}[0,1,2].forEach(i=>$('bl'+i).onclick=()=>{bLvlSel=i;ls.set('sqx_blvl',i);bLvlSync()});bLvlSync();
 function bPadsInfo(){let n=0;try{n=[...(navigator.getGamepads?navigator.getGamepads():[])].filter(Boolean).length}catch(e){}const e=$('bPadsL');if(e)e.textContent=tr('bPads',n)}
 addEventListener('gamepadconnected',bPadsInfo);addEventListener('gamepaddisconnected',bPadsInfo);
 $('playBattle').onclick=()=>{bPadsInfo();openModal('mBattle')};$('b2p').onclick=()=>startBattle(false);$('bcpu').onclick=()=>startBattle(true,bLvlSel);
