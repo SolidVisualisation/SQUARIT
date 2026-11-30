@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="squarit-build" content="202611302252"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><meta name="squarit-build" content="202611302312"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>[hidden]{display:none!important}html,body{margin:0}</style>
-<meta name="squarit-build" content="202611302252">
+<meta name="squarit-build" content="202611302312">
 <meta name="robots" content="noindex,nofollow">
 <style>html.gated body>*:not(#gate){visibility:hidden!important}#gate{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#241a55,#08081a 70%);font-family:Rajdhani,"Exo 2","Trebuchet MS",sans-serif;color:#fff;padding:16px}
 #gate form{box-sizing:border-box;width:min(360px,100%);padding:26px 22px;border-radius:20px;background:rgba(20,18,48,.95);border:1px solid rgba(255,210,77,.5);box-shadow:0 12px 40px rgba(0,0,0,.6);text-align:center}
@@ -2389,7 +2389,7 @@ function stRender(){const p=$('paneS');p.textContent='';const nf=n=>Number(n||0)
  if(fav!==null){const d=document.createElement('div');d.className='stt';d.style.gridColumn='1/-1';const b=document.createElement('b');b.style.fontSize='18px';b.textContent=dvName(fav)+' · '+fc+'×';const s=document.createElement('span');s.textContent=JT('fav');d.append(b,s);grid.appendChild(d)}
  p.appendChild(grid);
  const h1=document.createElement('h3');h1.className='sth';h1.textContent=JT('modes');p.appendChild(h1);const bm=document.createElement('div');bm.className='stm';const mx=Math.max(1,ST.g.race,ST.g.daily,ST.g.chill,ST.g.battle);
- [['raceT','race','#ffd24d'],['dailyT','daily','#ffa057'],['chillT','chill','#6cc4ff'],['battleT','battle','#ff6b6b']].forEach(([lk,k,c])=>{const d=document.createElement('div');const a=document.createElement('span');a.textContent=tr(lk);a.style.overflow='hidden';a.style.textOverflow='ellipsis';a.style.whiteSpace='nowrap';const i=document.createElement('i');i.innerHTML='<u style="width:'+(ST.g[k]/mx*100)+'%;background:'+c+'"></u>';const b=document.createElement('b');b.textContent=nf(ST.g[k]);d.append(a,i,b);bm.appendChild(d)});p.appendChild(bm);
+ [['raceT','race','#ffd24d'],['dailyT','daily','#ffa057'],['chillT','chill','#6cc4ff'],['battleT','battle','#ff6b6b']].forEach(([lk,k,c])=>{const d=document.createElement('div');const a=document.createElement('span');a.textContent=lk==='dailyT'?({en:'DAILY',fr:'QUOTIDIEN',sv:'DAGLIG',es:'DIARIO',zh:'每日',ro:'ZILNIC',uk:'ЩОДЕННИЙ',hi:'दैनिक'}[lang]||'DAILY'):tr(lk);a.style.overflow='hidden';a.style.textOverflow='ellipsis';a.style.whiteSpace='nowrap';const i=document.createElement('i');i.innerHTML='<u style="width:'+(ST.g[k]/mx*100)+'%;background:'+c+'"></u>';const b=document.createElement('b');b.textContent=nf(ST.g[k]);d.append(a,i,b);bm.appendChild(d)});p.appendChild(bm);
  const h2=document.createElement('h3');h2.className='sth';h2.textContent=JT('crit');p.appendChild(h2);const cc=document.createElement('div');cc.className='stc';
  [['🐱','cat'],['🦔','hog'],['🐀','rat'],['🐧','peng'],['✨','ff'],['💣','bomb'],['🃏','joker'],['🦎','cham'],['💀','skel']].forEach(([e,k])=>{const sp=document.createElement('span');sp.textContent=e+' '+nf(ST.c[k]);cc.appendChild(sp)});p.appendChild(cc)}
 $('statB').addEventListener('click',()=>setTimeout(()=>{if(stDirty)stSave();stRender()},0));
