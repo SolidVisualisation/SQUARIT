@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="squarit-build" content="202611292339"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><meta name="squarit-build" content="202611301310"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>[hidden]{display:none!important}html,body{margin:0}</style>
-<meta name="squarit-build" content="202611292339">
+<meta name="squarit-build" content="202611301310">
 <meta name="robots" content="noindex,nofollow">
 <style>html.gated body>*:not(#gate){visibility:hidden!important}#gate{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#241a55,#08081a 70%);font-family:Rajdhani,"Trebuchet MS",sans-serif;color:#fff;padding:16px}
 #gate form{box-sizing:border-box;width:min(360px,100%);padding:26px 22px;border-radius:20px;background:rgba(20,18,48,.95);border:1px solid rgba(255,210,77,.5);box-shadow:0 12px 40px rgba(0,0,0,.6);text-align:center}
@@ -2645,6 +2645,17 @@ function pvDraw(){if(!pvOn()||screen!=='play'||!spr||!spr.length)return;if(!ptr&
  const a0=aaSay;window.aaSay=function(i,kind){const q0=BT.tq[i]&&BT.tq[i].q,at0=BT.tq[i]&&BT.tq[i].at;const r=a0.apply(this,arguments);const T=BT.tq[i];if(T&&T.at!==at0&&T.q){const tl=AA_JAB[lang]?lang:'en',c=kind==='jab'?BT.aaC[1-i]:BT.aaC[i],D=kind==='jab'?AA_JAB[tl][c]:AA_BOAST[tl][c];T.ak=[kind==='jab'?'jab':'boast',c,Math.max(0,D.indexOf(T.q))];T.pf=null}return r};
  const sl=setLang;window.setLang=function(l){const r=sl.apply(this,arguments);try{if(BT&&BT.tq)BT.tq.forEach((T,i)=>{if(T.t>0&&T.q){const n=lst(i,T);if(n&&n!==T.q){if(AI.q===T.q)AI.q=n;T.q=n}}})}catch(e){}return r};
 }
+
+// ---- MEGA SQUARE: a solid 3x3 (or bigger) block of one colour cleared at once gets a flourish and a big multiplier (x3, x5 for 4x4 and up)
+{const c0=clearSq;window.clearSq=function(f){let k=0,cx0=0,cy0=0,cnt=0;try{if(!lab&&f&&f.s){const occ={};for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(G[r][c]&&f.s.has(G[r][c])){occ[r+','+c]=1;cx0+=c;cy0+=r;cnt++}
+   for(let r=0;r<N-2;r++)for(let c=0;c<N-2;c++){let ok=true;for(let a=0;a<3&&ok;a++)for(let b=0;b<3;b++)if(!occ[(r+a)+','+(c+b)]){ok=false;break}if(ok)k++}}}catch(e){k=0}
+  const before=score,res=c0.apply(this,arguments);
+  if(k>0){try{const mult=k>=4?5:3;if(!BT.on)score+=(score-before)*(mult-1);
+   const x=(cx0/cnt+.5)*cs,y=(cy0/cnt+.5)*cs;pop=(k>=4?'4×4':'3×3')+'!  ×'+mult;popT=1.9;shake=1;HS=Math.max(HS||0,.1);
+   for(let i=0;i<46;i++){const a=i/46*6.283+Math.random()*.2,v=(2+Math.random()*3.2)*cs;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-cs*.6,l:.9+Math.random()*.5,t:0,c:-4,r:cs*(.05+Math.random()*.05),rot:0})}
+   fly.push({k:'txt',s:'MEGA SQUARE',x:Math.max(cs*2,Math.min(bw-cs*2,x)),y:Math.max(cs,y-cs*1.1),x0:0,y0:0,vx:0,vy:-cs*.4,g:0,t:0,l:1.6,b:1,ph:0});
+   tone(523,0,.1,'triangle',.07);tone(659,.08,.1,'triangle',.07);tone(784,.16,.1,'triangle',.07);tone(1047,.24,.35,'triangle',.08)}catch(e){}}
+  return res}}
 
 $('sbPrev').onclick=()=>{if(sbOff<6){sbOff++;renderScores()}};$('sbNext').onclick=()=>{if(sbOff>0){sbOff--;renderScores()}};$('sbToday').onclick=()=>{sbOff=0;renderScores()};
 let last=0,loopErr=0;const mExitEl=$('mExit');(function f(t){requestAnimationFrame(f);try{const dt=Math.min(.05,(t-last)/1000||0);last=t;clock+=dt;if(screen==='play'&&mExitEl.hidden){const gd=dt*slowK();if(!over)elapsed+=gd;update(gd);tick(gd)}else if(screen==='over')update(dt);perfTick(dt);demoTick(dt);curTick();padTick(dt);lcTick(dt);dangerTick(dt);shatterTick(dt);xTick(dt);if(screen==='battle'){battleFrame(dt);xDraw()}else if(screen!=='menu'){draw();rotTrail();dangerDraw();padDraw();lcDraw();xDraw();perfDraw();if(demo)drawDemo()}else{demoFrame(dt);menuBgFrame(dt)}if(over&&screen==='play'&&!classic&&!demo){if(RM)gameOver();else if(!OVF.on)shatterStart()}}catch(e){if(loopErr++<3)console.error('SQUARIT frame error',e);if(over&&screen==='play'&&!demo){try{OVF.on=false;gameOver()}catch(_){}}}})(0);
