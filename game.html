@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="squarit-build" content="202611302110"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><meta name="squarit-build" content="202611302147"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>[hidden]{display:none!important}html,body{margin:0}</style>
-<meta name="squarit-build" content="202611302110">
+<meta name="squarit-build" content="202611302147">
 <meta name="robots" content="noindex,nofollow">
 <style>html.gated body>*:not(#gate){visibility:hidden!important}#gate{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#241a55,#08081a 70%);font-family:Rajdhani,"Exo 2","Trebuchet MS",sans-serif;color:#fff;padding:16px}
 #gate form{box-sizing:border-box;width:min(360px,100%);padding:26px 22px;border-radius:20px;background:rgba(20,18,48,.95);border:1px solid rgba(255,210,77,.5);box-shadow:0 12px 40px rgba(0,0,0,.6);text-align:center}
@@ -2469,9 +2469,10 @@ const GSETS=[['neon',8,'gNeon','gsN'],['candy',16,'gCandy','gsY'],['crystal',24,
 const achCount=()=>ACH.filter(a=>ACHS[a.id]).length;
 const gsOpen=st=>{const g=GSETS.find(x=>x[0]===st);return !!g&&achCount()>=g[1]};
 function oct8(g,c,r){g.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4+Math.PI/8;g[i?'lineTo':'moveTo'](c+Math.cos(a)*r,c+Math.sin(a)*r)}g.closePath()}
-function spriteNeon(i,S){const k=document.createElement('canvas');k.width=k.height=S;const g=k.getContext('2d'),c=S/2,[L,D]=COLS[i]||COLS[0];
+const NEONC=['#ff1f3d','#1fff3c','#1f6bff','#ffe81a','#d61fff'];
+function spriteNeon(i,S){const k=document.createElement('canvas');k.width=k.height=S;const g=k.getContext('2d'),c=S/2,L=NEONC[i]||(COLS[i]||COLS[0])[0];
  oct8(g,c,S*.42);g.fillStyle='rgba(8,8,20,.92)';g.fill();g.save();g.shadowColor=L;g.shadowBlur=S*.14;g.strokeStyle=L;g.lineWidth=S*.06;oct8(g,c,S*.4);g.stroke();g.lineWidth=S*.035;oct8(g,c,S*.24);g.stroke();g.restore();
- g.fillStyle=L;g.globalAlpha=.9;g.beginPath();g.arc(c,c,S*.06,0,6.283);g.fill();g.globalAlpha=.25;oct8(g,c,S*.4);g.fillStyle=L;g.fill();return k}
+ g.fillStyle=L;g.globalAlpha=.9;g.beginPath();g.arc(c,c,S*.06,0,6.283);g.fill();g.globalAlpha=.5;oct8(g,c,S*.4);g.fillStyle=L;g.fill();return k}
 function spriteCandy(i,S){const k=document.createElement('canvas');k.width=k.height=S;const g=k.getContext('2d'),c=S/2,R=S*.42,[L,D]=COLS[i]||COLS[0];
  g.save();g.shadowColor='rgba(0,0,0,.45)';g.shadowBlur=S*.05;g.shadowOffsetY=S*.03;g.beginPath();g.ellipse(c,c+S*.02,R,R*.92,0,0,6.283);const gr=g.createRadialGradient(c-R*.35,c-R*.4,R*.1,c,c,R*1.1);gr.addColorStop(0,'#ffffff');gr.addColorStop(.25,L);gr.addColorStop(1,D);g.fillStyle=gr;g.fill();g.restore();
  g.save();g.beginPath();g.ellipse(c,c+S*.02,R,R*.92,0,0,6.283);g.clip();g.strokeStyle='rgba(255,255,255,.28)';g.lineWidth=S*.07;for(let j=-3;j<4;j++){g.beginPath();g.moveTo(c+j*S*.2-R,c+R);g.lineTo(c+j*S*.2+R,c-R);g.stroke()}g.restore();
