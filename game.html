@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="squarit-build" content="202611301426"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><meta name="squarit-build" content="202611301441"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>[hidden]{display:none!important}html,body{margin:0}</style>
-<meta name="squarit-build" content="202611301426">
+<meta name="squarit-build" content="202611301441">
 <meta name="robots" content="noindex,nofollow">
 <style>html.gated body>*:not(#gate){visibility:hidden!important}#gate{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#241a55,#08081a 70%);font-family:Rajdhani,"Exo 2","Trebuchet MS",sans-serif;color:#fff;padding:16px}
 #gate form{box-sizing:border-box;width:min(360px,100%);padding:26px 22px;border-radius:20px;background:rgba(20,18,48,.95);border:1px solid rgba(255,210,77,.5);box-shadow:0 12px 40px rgba(0,0,0,.6);text-align:center}
@@ -352,6 +352,7 @@ html.nocur,html.nocur *{cursor:none!important}
 <div class="row2 wide gsrow"><span id="gsBonusL">Bonus gems</span><div class="seg" role="group" id="gsBonus"><button id="gsN" aria-pressed="false" data-st="neon">Neon</button><button id="gsY" aria-pressed="false" data-st="candy">Candy</button><button id="gsX" aria-pressed="false" data-st="crystal">Crystal</button></div></div>
 <div class="row2"><span data-i="gfxL">Gem effects</span><div class="seg" role="group" aria-label="Gem effects" data-ia="gfxL"><button data-i="on" id="gfxOn" aria-pressed="true">On</button><button data-i="off" id="gfxOff" aria-pressed="false">Off</button></div></div>
 <div class="row2"><span data-i="cbL">Colour-blind symbols</span><div class="seg" role="group" aria-label="Colour-blind symbols" data-ia="cbL"><button data-i="on" id="cbOn" aria-pressed="false">On</button><button data-i="off" id="cbOff" aria-pressed="true">Off</button></div></div>
+<div class="row2"><span data-i="qaL">Auto quality</span><div class="seg" role="group" aria-label="Auto quality" data-ia="qaL"><button data-i="on" id="qaOn" aria-pressed="true">On</button><button data-i="off" id="qaOff" aria-pressed="false">Off</button></div></div>
 <div class="row2"><span data-i="fpsL">Show FPS</span><div class="seg" role="group" aria-label="Show FPS" data-ia="fpsL"><button data-i="on" id="fpsOn" aria-pressed="false">On</button><button data-i="off" id="fpsOff" aria-pressed="true">Off</button></div></div>
 <div class="row2"><span data-i="shkL">Screen shake</span><div class="seg" role="group" aria-label="Screen shake" data-ia="shkL"><button data-i="on" id="shkOn" aria-pressed="true">On</button><button data-i="off" id="shkOff" aria-pressed="false">Off</button></div></div>
 <div class="row2" id="fsRow"><span data-i="fsL">Fullscreen</span><div class="seg" role="group" aria-label="Fullscreen" data-ia="fsL"><button data-i="on" id="fsOn" aria-pressed="false">On</button><button data-i="off" id="fsOff" aria-pressed="true">Off</button></div></div>
@@ -968,7 +969,7 @@ function drawFuse(){if(phase!=='fuse'||!fuseF)return;const fp=fuseP(),e=ez(Math.
   if(e<1){ctx.globalAlpha=1-e;ctx.lineWidth=Math.max(2,cs*.07);ctx.strokeStyle='#fff';ctx.shadowColor=col;ctx.shadowBlur=cs*.35;rr(c*cs+3,r*cs+3,cs*2-6,cs*2-6,cs*.3);ctx.stroke();ctx.fillStyle='rgba(255,255,255,.14)';ctx.fill()}
   if(e>0){ctx.globalAlpha=1;ctx.globalCompositeOperation='lighter';const R=cs*(.45+1.05*e),g=ctx.createRadialGradient(px,py,0,px,py,R);g.addColorStop(0,'rgba(255,255,255,'+(.95*e)+')');g.addColorStop(.45,col+'cc');g.addColorStop(1,col+'00');ctx.fillStyle=g;ctx.globalAlpha=Math.min(1,e*1.2);ctx.beginPath();ctx.arc(px,py,R,0,6.3);ctx.fill()}
   ctx.restore()})}
-function layout(){W=cv.clientWidth;H=cv.clientHeight;dpr=Math.min(devicePixelRatio||1,3);cv.width=W*dpr;cv.height=H*dpr;cs=Math.floor(Math.min(W*.8,H*.66)/N);bw=cs*N;cx=Math.round(W/2*dpr)/dpr;cy=Math.round(H*.52*dpr)/dpr;if(BT.on)bLayout();if(cs>0){makeSprites();makeBg()}}
+function layout(){W=cv.clientWidth;H=cv.clientHeight;dpr=Math.min(devicePixelRatio||1,3,window.QCAP||3);cv.width=W*dpr;cv.height=H*dpr;cs=Math.floor(Math.min(W*.8,H*.66)/N);bw=cs*N;cx=Math.round(W/2*dpr)/dpr;cy=Math.round(H*.52*dpr)/dpr;if(BT.on)bLayout();if(cs>0){makeSprites();makeBg()}}
 let handSp=null;
 function fgr(x,y,al){ctx.save();ctx.globalAlpha=al;ctx.fillStyle='rgba(255,255,255,.55)';ctx.beginPath();ctx.arc(x,y,cs*.17,0,6.3);ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='rgba(255,255,255,.9)';ctx.stroke();ctx.font=Math.round(cs*.75)+'px sans-serif';ctx.textAlign='center';ctx.textBaseline='top';ctx.fillStyle='#fff';ctx.fillText('👆',x,y-cs*.08);ctx.restore()}
 function drawCore(hint){const x0=cx-bw/2,ty=cy-bw/2;
@@ -2670,19 +2671,29 @@ function pvDraw(){if(!pvOn()||screen!=='play'||!spr||!spr.length)return;if(!ptr&
    tone(523,0,.1,'triangle',.06);tone(784,.09,.14,'triangle',.07)}catch(e){}}
   return res}}
 
-// ---- optional FPS counter (Settings > Show FPS): fps now, worst frames of the last 10 s, time played
-{const XF={"en": "Show FPS", "fr": "Afficher les IPS", "sv": "Visa FPS", "es": "Mostrar FPS", "zh": "显示帧率", "ro": "Afișează FPS", "uk": "Показувати FPS"};for(const k in XF)if(L[k])L[k].fpsL=XF[k];try{applyLang()}catch(e){}
- let fb=null,on=false,raf=0,last=0,fr=0,acc=0,ts=[],t0=0,shown=0;
+// ---- 60 fps cap, optional FPS counter (Settings > Show FPS) and automatic quality steps (Settings > Auto quality)
+// quality tiers: 1 = no blur glows on the main canvas, 2 = canvas resolution capped at 1.5x, 3 = capped at 1x
+{const XF={"en": {"fpsL": "Show FPS", "qaL": "Auto quality"}, "fr": {"fpsL": "Afficher les IPS", "qaL": "Qualité auto"}, "sv": {"fpsL": "Visa FPS", "qaL": "Autokvalitet"}, "es": {"fpsL": "Mostrar FPS", "qaL": "Calidad automática"}, "zh": {"fpsL": "显示帧率", "qaL": "自动画质"}, "ro": {"fpsL": "Afișează FPS", "qaL": "Calitate automată"}, "uk": {"fpsL": "Показувати FPS", "qaL": "Автоякість"}};for(const k in XF)if(L[k])Object.assign(L[k],XF[k]);try{applyLang()}catch(e){}
+ const P=CanvasRenderingContext2D.prototype,dB=Object.getOwnPropertyDescriptor(P,'shadowBlur'),dC=Object.getOwnPropertyDescriptor(P,'shadowColor');
+ if(dB&&dB.set)Object.defineProperty(P,'shadowBlur',{configurable:true,enumerable:dB.enumerable,get:dB.get,set(v){dB.set.call(this,(window.QL>=1&&this.canvas===cv)?0:v)}});
+ if(dC&&dC.set)Object.defineProperty(P,'shadowColor',{configurable:true,enumerable:dC.enumerable,get:dC.get,set(v){dC.set.call(this,(window.QL>=1&&this.canvas===cv)?'rgba(0,0,0,0)':v)}});
+ const CAPS=[3,3,1.5,1];let qa=ls.get('sqx_qa','1')!=='0',fb=null,fon=false,prev=0,nW=0,sW=0,strike=0,qT=0,ts=[],t0=performance.now(),shown=0,fr=0,acc=0;
+ function setQ(t,save){t=Math.max(0,Math.min(3,t));const old=window.QL||0;window.QL=t;window.QCAP=CAPS[t];if(save&&qa)ls.set('sqx_q',t);if(CAPS[t]!==CAPS[old]){try{layout()}catch(e){}}}
  function mkBox(){if(fb)return fb;fb=document.createElement('div');fb.id='fpsBox';fb.style.cssText='position:fixed;left:max(8px,env(safe-area-inset-left,0px));top:max(8px,env(safe-area-inset-top,0px));z-index:99990;pointer-events:none;font:700 12px/1.35 ui-monospace,Menlo,Consolas,monospace;color:#b6ffb0;background:rgba(0,0,0,.62);border:1px solid rgba(182,255,176,.35);border-radius:8px;padding:4px 8px;white-space:pre;display:none';document.body.appendChild(fb);return fb}
- function loop(t){raf=requestAnimationFrame(loop);if(!last){last=t;return}const d=t-last;last=t;fr++;acc+=d;ts.push([t,d]);while(ts.length&&t-ts[0][0]>10000)ts.shift();
-  if(acc>=500){const fps=Math.round(fr*1000/acc);fr=0;acc=0;let w=0,sum=0;for(const x of ts){if(x[1]>w)w=x[1]}const arr=ts.map(x=>x[1]).sort((a,b)=>b-a),n=Math.max(1,Math.ceil(arr.length*.01)),low=arr.slice(0,n).reduce((a,b)=>a+b,0)/n;
-   const m=Math.floor((t-t0)/60000),sc=Math.floor((t-t0)/1000)%60;fb.style.color=fps>=55?'#b6ffb0':fps>=40?'#ffe27a':'#ff8f8f';
-   fb.textContent=fps+' FPS  ·  1% low '+Math.round(1000/low)+'\nworst '+Math.round(w)+' ms  ·  '+m+':'+String(sc).padStart(2,'0')}}
- function setFps(v){on=v;ls.set('sqx_fps',v?'1':'0');$('fpsOn').setAttribute('aria-pressed',v);$('fpsOff').setAttribute('aria-pressed',!v);mkBox();if(v){fb.style.display='block';fb.textContent='… FPS';last=0;fr=0;acc=0;ts=[];t0=performance.now();if(!raf)raf=requestAnimationFrame(loop)}else{fb.style.display='none';if(raf){cancelAnimationFrame(raf);raf=0}}}
- $('fpsOn').onclick=()=>setFps(true);$('fpsOff').onclick=()=>setFps(false);setFps(ls.get('sqx_fps','0')==='1');}
+ // called once per executed game frame from the main loop
+ window.GFH=function(t){if(!prev){prev=t;return}const d=t-prev;prev=t;if(d>400)return;
+  if(fon){fr++;acc+=d;ts.push([t,d]);while(ts.length&&t-ts[0][0]>10000)ts.shift();
+   if(acc>=500){const fps=Math.round(fr*1000/acc);fr=0;acc=0;let w=0;const arr=ts.map(x=>x[1]).sort((x,y)=>y-x);w=arr[0]||0;const n=Math.max(1,Math.ceil(arr.length*.01)),low=arr.slice(0,n).reduce((x,y)=>x+y,0)/n;
+    const m=Math.floor((t-t0)/60000),sc=Math.floor((t-t0)/1000)%60;fb.style.color=fps>=55?'#b6ffb0':fps>=40?'#ffe27a':'#ff8f8f';
+    fb.textContent=fps+' FPS  ·  1% low '+Math.round(1000/low)+'\nworst '+Math.round(w)+' ms  ·  '+m+':'+String(sc).padStart(2,'0')+'  ·  Q'+(window.QL||0)}}
+  if(qa&&(screen==='play'||screen==='battle')&&(window.QL||0)<3){sW+=d;nW++;if(nW>=45){const avg=sW/nW;nW=0;sW=0;strike=avg>19.5?strike+1:0;if(strike>=2&&t-qT>4000){strike=0;qT=t;setQ((window.QL||0)+1,true)}}}else if(!(screen==='play'||screen==='battle')){nW=0;sW=0;strike=0}};
+ function setFps(v){fon=v;ls.set('sqx_fps',v?'1':'0');$('fpsOn').setAttribute('aria-pressed',v);$('fpsOff').setAttribute('aria-pressed',!v);mkBox();if(v){fb.style.display='block';fb.textContent='… FPS';fr=0;acc=0;ts=[];t0=performance.now()}else fb.style.display='none'}
+ function setQa(v){qa=v;ls.set('sqx_qa',v?'1':'0');$('qaOn').setAttribute('aria-pressed',v);$('qaOff').setAttribute('aria-pressed',!v);if(!v){ls.set('sqx_q','0');setQ(0,false)}strike=0;nW=0;sW=0}
+ $('fpsOn').onclick=()=>setFps(true);$('fpsOff').onclick=()=>setFps(false);$('qaOn').onclick=()=>setQa(true);$('qaOff').onclick=()=>setQa(false);
+ setFps(ls.get('sqx_fps','0')==='1');setQa(qa);if(qa){const q0=(+ls.get('sqx_q','0')||0)-1;if(q0>0)setQ(q0,false)}}
 
 $('sbPrev').onclick=()=>{if(sbOff<6){sbOff++;renderScores()}};$('sbNext').onclick=()=>{if(sbOff>0){sbOff--;renderScores()}};$('sbToday').onclick=()=>{sbOff=0;renderScores()};
-let last=0,loopErr=0;const mExitEl=$('mExit');(function f(t){requestAnimationFrame(f);try{const dt=Math.min(.05,(t-last)/1000||0);last=t;clock+=dt;if(screen==='play'&&mExitEl.hidden){const gd=dt*slowK();if(!over)elapsed+=gd;update(gd);tick(gd)}else if(screen==='over')update(dt);perfTick(dt);demoTick(dt);curTick();padTick(dt);lcTick(dt);dangerTick(dt);shatterTick(dt);xTick(dt);if(screen==='battle'){battleFrame(dt);xDraw()}else if(screen!=='menu'){draw();rotTrail();dangerDraw();padDraw();lcDraw();xDraw();perfDraw();if(demo)drawDemo()}else{demoFrame(dt);menuBgFrame(dt)}if(over&&screen==='play'&&!classic&&!demo){if(RM)gameOver();else if(!OVF.on)shatterStart()}}catch(e){if(loopErr++<3)console.error('SQUARIT frame error',e);if(over&&screen==='play'&&!demo){try{OVF.on=false;gameOver()}catch(_){}}}})(0);
+let last=0,loopErr=0;const mExitEl=$('mExit');(function f(t){requestAnimationFrame(f);if(t-last<9.5)return;try{if(window.GFH)GFH(t);const dt=Math.min(.05,(t-last)/1000||0);last=t;clock+=dt;if(screen==='play'&&mExitEl.hidden){const gd=dt*slowK();if(!over)elapsed+=gd;update(gd);tick(gd)}else if(screen==='over')update(dt);perfTick(dt);demoTick(dt);curTick();padTick(dt);lcTick(dt);dangerTick(dt);shatterTick(dt);xTick(dt);if(screen==='battle'){battleFrame(dt);xDraw()}else if(screen!=='menu'){draw();rotTrail();dangerDraw();padDraw();lcDraw();xDraw();perfDraw();if(demo)drawDemo()}else{demoFrame(dt);menuBgFrame(dt)}if(over&&screen==='play'&&!classic&&!demo){if(RM)gameOver();else if(!OVF.on)shatterStart()}}catch(e){if(loopErr++<3)console.error('SQUARIT frame error',e);if(over&&screen==='play'&&!demo){try{OVF.on=false;gameOver()}catch(_){}}}})(0);
 </script>
 
 </html>
