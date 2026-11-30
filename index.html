@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="squarit-build" content="202611302346"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><meta name="squarit-build" content="202611302352"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>[hidden]{display:none!important}html,body{margin:0}</style>
-<meta name="squarit-build" content="202611302346">
+<meta name="squarit-build" content="202611302352">
 <meta name="robots" content="noindex,nofollow">
 <style>html.gated body>*:not(#gate){visibility:hidden!important}#gate{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#241a55,#08081a 70%);font-family:Rajdhani,"Exo 2","Trebuchet MS",sans-serif;color:#fff;padding:16px}
 #gate form{box-sizing:border-box;width:min(360px,100%);padding:26px 22px;border-radius:20px;background:rgba(20,18,48,.95);border:1px solid rgba(255,210,77,.5);box-shadow:0 12px 40px rgba(0,0,0,.6);text-align:center}
@@ -1040,7 +1040,9 @@ async function sbInit(){SBON=true;UID='me';setTimeout(()=>{if(dbState==='loading
  setInterval(()=>{if(want()&&Date.now()-sbLast>=115000)go()},15000);
  document.addEventListener('visibilitychange',()=>{if(want()&&Date.now()-sbLast>=115000)go()})}
 const dbOn=()=>!!((DBH||SBON)&&UID);
-const DK=()=>{const d=new Date();return 'd'+d.getUTCFullYear()+String(d.getUTCMonth()+1).padStart(2,'0')+String(d.getUTCDate()).padStart(2,'0')};let DAILY=false;
+const DKnow=()=>{const d=new Date();return 'd'+d.getUTCFullYear()+String(d.getUTCMonth()+1).padStart(2,'0')+String(d.getUTCDate()).padStart(2,'0')};let DKF=null;
+// a Daily run keeps the day it started on, even if midnight UTC passes mid-game (same board, twist and leaderboard)
+const DK=()=>DKF&&DAILY&&(screen==='play'||screen==='over')?DKF:DKnow();let DAILY=false;
 const boardKey=()=>DAILY?DK():hintsOn?'hint':'free';
 const selKey=()=>selHints?'hint':'free';
 const localBest=k=>Number(ls.get('sqx_best_'+k,'0'))||0;
@@ -2741,6 +2743,10 @@ function eqDraw(){if(!DAILY||DAYV()!=8)return;ctx.save();ctx.globalCompositeOper
 {const u0=update;window.update=function(dt){u0(dt);eqTick(dt)}}
 {const r0=restart;restart=function(){const r=r0.apply(this,arguments);eqReset();return r}}
 {const s0=startDaily;window.startDaily=function(){s0();eqReset()}}
+
+// day key: freeze it at the start of every run; refresh the menu's Daily card when a new day begins
+{const r0=restart;restart=function(){DKF=DKnow();return r0.apply(this,arguments)}}
+{let last=DKnow();setInterval(()=>{const k=DKnow();if(k===last)return;last=k;if(screen==='menu'){try{dailyInfo()}catch(e){}try{if(typeof loadDay==='function')loadDay(k)}catch(e){}}},20000)}
 
 $('sbPrev').onclick=()=>{if(sbOff<6){sbOff++;renderScores()}};$('sbNext').onclick=()=>{if(sbOff>0){sbOff--;renderScores()}};$('sbToday').onclick=()=>{sbOff=0;renderScores()};
 let last=0,loopErr=0,rawT=0,rawN=0,capMs=0;const rawA=[];const mExitEl=$('mExit');(function f(t){requestAnimationFrame(f);
