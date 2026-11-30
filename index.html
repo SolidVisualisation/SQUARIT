@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="squarit-build" content="202612010007"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><meta name="squarit-build" content="202612010012"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>[hidden]{display:none!important}html,body{margin:0}</style>
-<meta name="squarit-build" content="202612010007">
+<meta name="squarit-build" content="202612010012">
 <meta name="robots" content="noindex,nofollow">
 <style>html.gated body>*:not(#gate){visibility:hidden!important}#gate{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#241a55,#08081a 70%);font-family:Rajdhani,"Exo 2","Trebuchet MS",sans-serif;color:#fff;padding:16px}
 #gate form{box-sizing:border-box;width:min(360px,100%);padding:26px 22px;border-radius:20px;background:rgba(20,18,48,.95);border:1px solid rgba(255,210,77,.5);box-shadow:0 12px 40px rgba(0,0,0,.6);text-align:center}
@@ -1301,7 +1301,7 @@ function drawBubble(px,py,R,side){if(!AI.q||AI.qT<=0)return;const a=Math.min(1,A
  ctx.fillStyle='#2a2a3a';ctx.textAlign='center';ctx.textBaseline='middle';lines.forEach((l,i)=>ctx.fillText(l,bx+bwid/2,by+fs*.4+lh*(i+.5)));ctx.restore()}
 {const f1=freeCrit;freeCrit=function(m){const cat=demo&&m&&m.cr&&m.cr.k!=='hog';f1(m);if(cat){quip('catHit',.95,true);AI.catTip=0}}}
 {const f2=critLeave;critLeave=function(m){const cat=demo&&m&&m.cr&&m.cr.k!=='hog';f2(m);if(cat){quip('catGone',.85,true);AI.catTip=0}}}
-function startDemo(){if(screen!=='menu')return;demoEndT=0;startGame(false,false);demo=true;voice=false;$('hud').hidden=true;Object.assign(AI,{st:'think',t:2.2,mv:null,smile:0,press:0,spin:null,cats:0,catTip:0,tut:0,fast:false,q:'',qT:0,qAt:clock-6,fum:false,lastCombo:0,dangerAt:-99});AI.hx=W*.5;AI.hy=H*.9;AI.tx=AI.hx;AI.ty=AI.hy}
+function startDemo(){if(screen!=='menu')return;demoEndT=0;startGame(false,false);demo=true;voice=false;$('hud').hidden=true;Object.assign(AI,{st:'think',t:2.2,mv:null,smile:0,press:0,spin:null,cats:0,catTip:0,tut:0,fast:false,cd:0,q:'',qT:0,qAt:clock-6,fum:false,lastCombo:0,dangerAt:-99});AI.hx=W*.5;AI.hy=H*.9;AI.tx=AI.hx;AI.ty=AI.hy}
 function endDemo(){demo=false;lastInput=clock;toMenu()}
 ['pointerdown','keydown','wheel'].forEach(ev=>addEventListener(ev,e=>{lastInput=clock;if(demo){e.stopPropagation();e.preventDefault();endDemo()}},{capture:true,passive:false}));
 // the tutorial line about cats: make sure a cat is actually on the board when he says it
@@ -1310,10 +1310,10 @@ function gemXY(r,c){return[cx-bw/2+(c+.5)*cs,cy-bw/2+(r+.5)*cs]}
 function demoTick(dt){
  if(screen==='menu'&&!demo){if((AI.mchk=(AI.mchk||0)-dt)<=0){AI.mchk=1;if(document.hidden||anyModalOpen())lastInput=clock}if(clock-lastInput>DEMO_IDLE)startDemo();return}
  if(!demo)return;
- if(!AI.fast&&!tutOn()&&AI.qT<=0)AI.fast=true;DS=AI.fast?1.9/1.5:1.9;
+ if(!AI.fast&&!tutOn()&&AI.qT<=0)AI.fast=true;DS=AI.cd>0?.7:AI.fast?1.9/1.5:1.9;
  // the professor's face
  AI.smile=Math.max(0,AI.smile-dt);AI.blink=Math.max(0,AI.blink-dt);AI.nextBlink-=dt;if(AI.nextBlink<=0){AI.blink=.13;AI.nextBlink=2.5+Math.random()*3.5}
- AI.qT=Math.max(0,AI.qT-dt);if(tutOn()&&AI.qT<=0&&clock-AI.qAt>.35&&!over){const T=TUT[lang]||TUT.en;if(AI.tut===6)demoCat();const t=T[AI.tut++];AI.q=t;AI.qT=(1.6+t.length*.045)*1.3;AI.qAt=clock}{let n=0;for(const row of G)for(const m of row)if(m&&m.cr&&m.cr.k!=='hog'&&!m.d)n++;if(!over&&n>(AI.cats||0)){quip('catSee',1,true);AI.catTip=clock+3.6}AI.cats=n;if(n&&AI.catTip&&clock>AI.catTip){AI.catTip=0;quip('catTip',.85,true)}if(n&&!over&&clock-AI.qAt>7)quip(Math.random()<.5?'catSee':'catTip',.025)}if(combo>=2&&combo>AI.lastCombo)quip('combo',.75);AI.lastCombo=combo;
+ AI.qT=Math.max(0,AI.qT-dt);if(AI.cd>0&&clock-AI.qAt<9&&AI.qT<.2)AI.qT=.2;if(tutOn()&&AI.qT<=0&&clock-AI.qAt>.35&&!over){const T=TUT[lang]||TUT.en;if(AI.tut===6)demoCat();if(AI.tut===3){AI.cd=3;if(AI.st==='think')AI.t=Math.min(AI.t,.3)}if(AI.tut===4)AI.cd=0;const t=T[AI.tut++];AI.q=t;AI.qT=(1.6+t.length*.045)*1.3;AI.qAt=clock}{let n=0;for(const row of G)for(const m of row)if(m&&m.cr&&m.cr.k!=='hog'&&!m.d)n++;if(!over&&n>(AI.cats||0)){quip('catSee',1,true);AI.catTip=clock+3.6}AI.cats=n;if(n&&AI.catTip&&clock>AI.catTip){AI.catTip=0;quip('catTip',.85,true)}if(n&&!over&&clock-AI.qAt>7)quip(Math.random()<.5?'catSee':'catTip',.025)}if(combo>=2&&combo>AI.lastCombo)quip('combo',.75);AI.lastCombo=combo;
  if(!over&&clock-AI.dangerAt>8&&G[1].some(Boolean)){AI.dangerAt=clock;quip('danger',.6)}
  if(!over&&clock-AI.qAt>8+Math.random()*30)quip('idle',.02);
  // hand eases towards its target
@@ -1324,14 +1324,14 @@ function demoTick(dt){
   const s=(ana&&ana.s)||[];
   if(s.length){const cm=AI.cats?critMoves(cg(),s):s,pool=cm!==s&&Math.random()<.75?cm:s;let m=pool[Math.floor(Math.random()*pool.length)];
    // not too strong: now and then he fumbles a swap that doesn't work
-   AI.fum=false;if(Math.random()<.12){AI.fum=true;const r=Math.floor(Math.random()*N),c=Math.floor(Math.random()*(N-1));if(G[r][c]&&G[r][c+1])m=[r,c,r,c+1];else m=null}else{AI.smile=1.3;AI.blink=.16;AI.nextBlink=.45;quip('find',.3);const g=cg(),A=g[m[0]][m[1]],B=g[m[2]][m[3]];g[m[0]][m[1]]=B;g[m[2]][m[3]]=A;if(!sqm(g,m[2],m[3])&&sqm(g,m[0],m[1]))m=[m[2],m[3],m[0],m[1]]}
+   AI.fum=false;if(!(AI.cd>0)&&Math.random()<.12){AI.fum=true;const r=Math.floor(Math.random()*N),c=Math.floor(Math.random()*(N-1));if(G[r][c]&&G[r][c+1])m=[r,c,r,c+1];else m=null}else{AI.smile=1.3;AI.blink=.16;AI.nextBlink=.45;quip('find',.3);const g=cg(),A=g[m[0]][m[1]],B=g[m[2]][m[3]];g[m[0]][m[1]]=B;g[m[2]][m[3]]=A;if(!sqm(g,m[2],m[3])&&sqm(g,m[0],m[1]))m=[m[2],m[3],m[0],m[1]]}
    if(m){AI.mv=m;const[x,y]=gemXY(m[0],m[1]);AI.tx=x;AI.ty=y;AI.st='reach';AI.t=.55*DS;AI.look=[m[1],m[0]]}else AI.t=.4}
   else if(ana&&ana.q){const q=ana.q===3?-1:ana.q;AI.spin={q,a0:-Math.PI*.15};const R=bw*.62,a=AI.spin.a0;AI.tx=cx+Math.cos(a)*R;AI.ty=cy+Math.sin(a)*R;AI.st='spinReach';AI.t=.6*DS}
   else AI.t=.5;return}
  if(AI.st==='reach'&&AI.t<=0){AI.press=1;AI.st='press';AI.t=.18*DS;return}
  if(AI.st==='press'&&AI.t<=0){const m=AI.mv,[x,y]=gemXY(m[2],m[3]);AI.tx=x;AI.ty=y;AI.st='drag';AI.t=1.05*DS/1.9;return}
- if(AI.st==='drag'&&AI.t<=0){const m=AI.mv;if(phase==='idle'&&settled())swap(m[0],m[1],m[2]-m[0],m[3]-m[1]);if(AI.fum)quip('fumble',.85);AI.st='lift';AI.t=.25*DS;AI.ty-=cs*.4;return}
- if(AI.st==='lift'&&AI.t<=0){AI.st='think';AI.t=(.75+Math.random()*1.25+(Math.random()<.18?1.6:0))*DS;AI.tx=Math.min(W-30,AI.hx+cs*.6);AI.ty=Math.min(H-30,AI.hy+cs*.8);return}
+ if(AI.st==='drag'&&AI.t<=0){const m=AI.mv;if(phase==='idle'&&settled()){swap(m[0],m[1],m[2]-m[0],m[3]-m[1]);if(AI.cd>0&&!AI.fum)AI.cd--}if(AI.fum)quip('fumble',.85);AI.st='lift';AI.t=.25*DS;AI.ty-=cs*.4;return}
+ if(AI.st==='lift'&&AI.t<=0){AI.st='think';AI.t=AI.cd>0?.25:(.75+Math.random()*1.25+(Math.random()<.18?1.6:0))*DS;AI.tx=Math.min(W-30,AI.hx+cs*.6);AI.ty=Math.min(H-30,AI.hy+cs*.8);return}
  if(AI.st==='spinReach'&&AI.t<=0){if(phase==='idle'&&settled()){rotQ=AI.spin.q;rotT=AI.spin.q*Math.PI/2;rotAnim=true;sfx.rot();quip('rot',.6)}AI.st='spin';AI.t=.8*DS;AI.spin.t0=clock;AI.press=1;return}
  if(AI.st==='spin'){const u=Math.min(1,(clock-AI.spin.t0)/(.8*DS)),a=AI.spin.a0+u*AI.spin.q*Math.PI/2,R=bw*.62;AI.tx=AI.hx=cx+Math.cos(a)*R;AI.ty=AI.hy=cy+Math.sin(a)*R;if(AI.t<=0){AI.st='think';AI.t=(.9+Math.random())*DS}}}
 // white cartoon glove; fingertip at (0,0), pointing up
