@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="squarit-build" content="202612011457"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><meta name="squarit-build" content="202612011737"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>[hidden]{display:none!important}html,body{margin:0}</style>
-<meta name="squarit-build" content="202612011457">
+<meta name="squarit-build" content="202612011737">
 <meta name="robots" content="noindex,nofollow">
 <style>html.gated body>*:not(#gate){visibility:hidden!important}#gate{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#241a55,#08081a 70%);font-family:Rajdhani,"Exo 2","Trebuchet MS",sans-serif;color:#fff;padding:16px}
 #gate form{box-sizing:border-box;width:min(360px,100%);padding:26px 22px;border-radius:20px;background:rgba(20,18,48,.95);border:1px solid rgba(255,210,77,.5);box-shadow:0 12px 40px rgba(0,0,0,.6);text-align:center}
@@ -1003,13 +1003,14 @@ ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
 let fs=cs*(n>=4?1.0:.9);ctx.font='900 '+fs+'px '+DF;{const pw=ctx.measureText(word).width,mxw=bw*.9/Math.max(1,s);if(pw>mxw){fs=fs*mxw/pw;ctx.font='900 '+fs+'px '+DF}}
 const tw=ctx.measureText(word).width;
 if(n>=4){ctx.save();ctx.rotate(T*.8);const R=Math.max(tw*.62,fs*1.9),NR=14;ctx.globalAlpha*=.22;ctx.fillStyle=glow;for(let r=0;r<NR;r++){const a=r/NR*6.283;ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,R,a,a+6.283/NR/2);ctx.closePath();ctx.fill()}ctx.restore()}
-ctx.save();ctx.shadowColor=glow;ctx.shadowBlur=fs*.55;ctx.lineWidth=fs*.3;ctx.strokeStyle='#14072b';ctx.strokeText(word,0,0);ctx.restore();
-ctx.save();ctx.translate(fs*.05,fs*.08);ctx.fillStyle='#14072b';ctx.fillText(word,0,0);ctx.restore();
-let g;if(rb){g=ctx.createLinearGradient(-tw/2,0,tw/2,0);for(let q=0;q<=6;q++)g.addColorStop(q/6,'hsl('+((q*55+T*300)%360)+',100%,62%)')}else{g=ctx.createLinearGradient(0,-fs*.5,0,fs*.5);g.addColorStop(0,pal[0]);g.addColorStop(.38,pal[1]);g.addColorStop(.62,pal[2]);g.addColorStop(1,pal[3])}
-ctx.fillStyle=g;ctx.fillText(word,0,0);
-ctx.lineWidth=Math.max(1,fs*.035);ctx.strokeStyle='rgba(255,255,255,.55)';ctx.strokeText(word,0,-fs*.02);
+const paint=(G2)=>{G2.save();G2.shadowColor=glow;G2.shadowBlur=fs*.55;G2.lineWidth=fs*.3;G2.strokeStyle='#14072b';G2.strokeText(word,0,0);G2.restore();
+G2.save();G2.translate(fs*.05,fs*.08);G2.fillStyle='#14072b';G2.fillText(word,0,0);G2.restore();
+let g;if(rb){g=G2.createLinearGradient(-tw/2,0,tw/2,0);for(let q=0;q<=6;q++)g.addColorStop(q/6,'hsl('+((q*55+T*300)%360)+',100%,62%)')}else{g=G2.createLinearGradient(0,-fs*.5,0,fs*.5);g.addColorStop(0,pal[0]);g.addColorStop(.38,pal[1]);g.addColorStop(.62,pal[2]);g.addColorStop(1,pal[3])}
+G2.fillStyle=g;G2.fillText(word,0,0);
+G2.lineWidth=Math.max(1,fs*.035);G2.strokeStyle='rgba(255,255,255,.55)';G2.strokeText(word,0,-fs*.02);};
+if(rb)paint(ctx);else{const C=drawPop.C||(drawPop.C=new Map()),ck=word+'|'+n+'|'+Math.round(fs)+'|'+dpr;let oc=C.get(ck);if(!oc){const w=Math.ceil(tw+fs*1.8),h=Math.ceil(fs*2.1);oc=document.createElement('canvas');oc.width=Math.ceil(w*dpr);oc.height=Math.ceil(h*dpr);oc.lw=w;oc.lh=h;const g=oc.getContext('2d');g.scale(dpr,dpr);g.translate(w/2,h/2);g.font=ctx.font;g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';paint(g);C.set(ck,oc);if(C.size>8)C.delete(C.keys().next().value)}ctx.drawImage(oc,-oc.lw/2,-oc.lh/2,oc.lw,oc.lh)}
 {const sh=(T*1.6)%1.6;if(sh<1){const x=-tw/2+sh*tw*1.2;const sg=ctx.createLinearGradient(x-fs*.4,0,x+fs*.4,0);sg.addColorStop(0,'rgba(255,255,255,0)');sg.addColorStop(.5,'rgba(255,255,255,.6)');sg.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=sg;ctx.fillText(word,0,0)}}
-for(let q=0;q<(n>=3?4:2);q++){const a=q*1.9+1.1,tt=(T*2.2+q*.37)%1,sz=fs*.16*Math.sin(tt*3.1416);if(sz<=0)continue;const px=Math.cos(a)*(tw*.55),py=Math.sin(a)*fs*.62;ctx.save();ctx.translate(px,py);ctx.rotate(T*2);ctx.fillStyle='#fff';ctx.shadowColor=glow;ctx.shadowBlur=fs*.3;ctx.beginPath();for(let v=0;v<8;v++){const rr=v%2?sz*.28:sz,av=v*.7854;ctx.lineTo(Math.cos(av)*rr,Math.sin(av)*rr)}ctx.closePath();ctx.fill();ctx.restore()}
+for(let q=0;q<(n>=3?4:2);q++){const a=q*1.9+1.1,tt=(T*2.2+q*.37)%1,sz=fs*.16*Math.sin(tt*3.1416);if(sz<=0)continue;const px=Math.cos(a)*(tw*.55),py=Math.sin(a)*fs*.62;ctx.save();ctx.translate(px,py);ctx.rotate(T*2);ctx.fillStyle='#fff';ctx.beginPath();for(let v=0;v<8;v++){const rr=v%2?sz*.28:sz,av=v*.7854;ctx.lineTo(Math.cos(av)*rr,Math.sin(av)*rr)}ctx.closePath();ctx.fill();ctx.restore()}
 if(n>1){const T2=Math.max(0,T-.12),s2=T2<.08?T2/.08*1.25:1+.25*Math.exp(-(T2-.08)*8)*Math.cos((T2-.08)*20);if(s2>0){ctx.save();ctx.translate(tw*.32,fs*.78);ctx.rotate(.14);ctx.scale(s2,s2);const bs=fs*.6,lab='×'+n;ctx.font='900 '+bs+'px '+DF;const bw2=ctx.measureText(lab).width+bs*.7,bh=bs*1.15;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(-bw2/2,-bh/2,bw2,bh,bh/2);else ctx.rect(-bw2/2,-bh/2,bw2,bh);ctx.lineWidth=bs*.18;ctx.strokeStyle='#14072b';ctx.stroke();const bg=ctx.createLinearGradient(0,-bh/2,0,bh/2);bg.addColorStop(0,rb?'#ff5fd2':'#ff6b9a');bg.addColorStop(1,rb?'#6a2bff':'#e0123f');ctx.fillStyle=bg;ctx.fill();ctx.fillStyle='#fff';ctx.shadowColor='rgba(0,0,0,.35)';ctx.shadowOffsetY=bs*.06;ctx.fillText(lab,0,bs*.04);ctx.restore()}}
 ctx.restore()}
 function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);if(bgc){ctx.drawImage(bgc,0,0,W,H);if(!RM)for(const st of stars){ctx.fillStyle='rgba(255,255,255,'+(.2+.25*Math.sin(clock*1.4+st.p))+')';ctx.fillRect(st.x*W,st.y*H,st.r,st.r)}}const x0=cx-bw/2,ty=cy-bw/2,hint=hintsOn&&!over;
@@ -2829,10 +2830,14 @@ function eqDraw(){if(!DAILY||DAYV()!=8)return;ctx.save();ctx.globalCompositeOper
 }
 
 $('sbPrev').onclick=()=>{if(sbOff<6){sbOff++;renderScores()}};$('sbNext').onclick=()=>{if(sbOff>0){sbOff--;renderScores()}};$('sbToday').onclick=()=>{sbOff=0;renderScores()};
-let last=0,loopErr=0,rawT=0,rawN=0,capMs=0;const rawA=[];const mExitEl=$('mExit');(function f(t){requestAnimationFrame(f);
+let last=0,loopErr=0,rawT=0,rawN=0,capMs=0,rawM=0,capK=0;const rawA=[];const mExitEl=$('mExit');(function f(t){requestAnimationFrame(f);
  // 60 fps cap: measure the screen's real refresh interval, then only run a frame once ~1/60 s has passed (120 Hz screens run every 2nd refresh)
- {const rd=t-rawT;rawT=t;if(rd>0&&rd<50){rawA.push(rd);if(rawA.length>90)rawA.shift();if(++rawN%60===0&&rawA.length>=40){const m=rawA.slice().sort((x,y)=>x-y)[rawA.length>>1];capMs=m<10?16.67-m/2:0}}}
- if(capMs&&t-last<capMs)return;try{if(window.GFH)GFH(t);const dt=Math.min(.05,(t-last)/1000||0);last=t;clock+=dt;if(screen==='play'&&mExitEl.hidden){const gd=dt*slowK();if(!over)elapsed+=gd;update(gd);tick(gd)}else if(screen==='over')update(dt);perfTick(dt);demoTick(dt);curTick();padTick(dt);lcTick(dt);dangerTick(dt);shatterTick(dt);xTick(dt);if(screen==='battle'){battleFrame(dt);xDraw()}else if(screen!=='menu'){draw();rotTrail();dangerDraw();padDraw();lcDraw();xDraw();perfDraw();if(demo)drawDemo()}else{demoFrame(dt);menuBgFrame(dt)}if(over&&screen==='play'&&!classic&&!demo){if(RM)gameOver();else if(!OVF.on)shatterStart()}}catch(e){if(loopErr++<3)console.error('SQUARIT frame error',e);if(over&&screen==='play'&&!demo){try{OVF.on=false;gameOver()}catch(_){}}}})(0);
+ {const rd=t-rawT;rawT=t;if(rd>0&&rd<50){rawA.push(rd);if(rawA.length>90)rawA.shift();if(++rawN%60===0&&rawA.length>=40){const m=rawA.slice().sort((x,y)=>x-y)[rawA.length>>1];rawM=m;capMs=m<10?16.67-m/2:0}}}
+ // run every 2nd refresh on 120 Hz screens (count refreshes, not ms, so timestamp wobble can't cause a 3-refresh gap)
+ if(capMs){if(++capK<2&&t-last<capMs*1.6)return;capK=0}
+ try{if(window.GFH)GFH(t);
+ // snap dt to whole screen refreshes: iOS timestamps wobble a little, which made movement look uneven
+ let rdt=t-last;if(rawM>0&&rdt>0){const step=rawM;rdt=Math.max(1,Math.round(rdt/step))*step}const dt=Math.min(.05,rdt/1000||0);last=t;clock+=dt;if(screen==='play'&&mExitEl.hidden){const gd=dt*slowK();if(!over)elapsed+=gd;update(gd);tick(gd)}else if(screen==='over')update(dt);perfTick(dt);demoTick(dt);curTick();padTick(dt);lcTick(dt);dangerTick(dt);shatterTick(dt);xTick(dt);if(screen==='battle'){battleFrame(dt);xDraw()}else if(screen!=='menu'){draw();rotTrail();dangerDraw();padDraw();lcDraw();xDraw();perfDraw();if(demo)drawDemo()}else{demoFrame(dt);menuBgFrame(dt)}if(over&&screen==='play'&&!classic&&!demo){if(RM)gameOver();else if(!OVF.on)shatterStart()}}catch(e){if(loopErr++<3)console.error('SQUARIT frame error',e);if(over&&screen==='play'&&!demo){try{OVF.on=false;gameOver()}catch(_){}}}})(0);
 </script>
 
 </html>
