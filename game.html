@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="squarit-build" content="202612011419"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><meta name="squarit-build" content="202612011425"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>[hidden]{display:none!important}html,body{margin:0}</style>
-<meta name="squarit-build" content="202612011419">
+<meta name="squarit-build" content="202612011425">
 <meta name="robots" content="noindex,nofollow">
 <style>html.gated body>*:not(#gate){visibility:hidden!important}#gate{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#241a55,#08081a 70%);font-family:Rajdhani,"Exo 2","Trebuchet MS",sans-serif;color:#fff;padding:16px}
 #gate form{box-sizing:border-box;width:min(360px,100%);padding:26px 22px;border-radius:20px;background:rgba(20,18,48,.95);border:1px solid rgba(255,210,77,.5);box-shadow:0 12px 40px rgba(0,0,0,.6);text-align:center}
@@ -1034,8 +1034,9 @@ function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);if(bgc)
 // ---- input
 function loc(e){const b=cv.getBoundingClientRect();return{x:e.clientX-b.left,y:e.clientY-b.top}}
 cv.addEventListener('pointerdown',e=>{if((screen!=='play'&&!(screen==='battle'&&BT.touch&&BT.st==='play'&&!BT.paused))||over||(!LC.on&&(!settled()||phase!=='idle'))||endT>0)return;cv.setPointerCapture(e.pointerId);const p=loc(e),bx=Math.floor((p.x-cx)/cs+N/2),by=Math.floor((p.y-cy)/cs+N/2);
- if(bx>=0&&by>=0&&bx<N&&by<N&&G[by][bx]){const me=ptr={mode:'swap',r:by,c:bx,sx:p.x,sy:p.y,px:p.x,py:p.y};setTimeout(()=>{if(LC.on||ptr!==me||Math.hypot(me.px-me.sx,me.py-me.sy)>cs*.25)return;const g=G[me.r]&&G[me.r][me.c];if(g)g.sh=.25;ptr={mode:'rot',last:Math.atan2(me.py-cy,me.px-cx),acc:0,hold:1};dragRot=true;tone(520,0,.08,'triangle',.06);tone(780,.06,.1,'triangle',.05);try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}},330)}
+ if(bx>=0&&by>=0&&bx<N&&by<N&&G[by][bx]){const me=ptr={mode:'swap',r:by,c:bx,sx:p.x,sy:p.y,px:p.x,py:p.y},bi=(BT.on&&BT.ptrIn)?BT.li:-1;setTimeout(()=>{if(bi>=0){if(!BT.on||!BT.P[bi])return;bLoad(bi);try{lpRot(me)}finally{bSave(bi)}}else lpRot(me)},330)}
  else{if(LC.on)return;const a=Math.atan2(p.y-cy,p.x-cx);ptr={mode:'rot',last:a,acc:0};dragRot=true}});
+function lpRot(me){{if(LC.on||ptr!==me||Math.hypot(me.px-me.sx,me.py-me.sy)>cs*.25)return;const g=G[me.r]&&G[me.r][me.c];if(g)g.sh=.25;ptr={mode:'rot',last:Math.atan2(me.py-cy,me.px-cx),acc:0,hold:1};dragRot=true;tone(520,0,.08,'triangle',.06);tone(780,.06,.1,'triangle',.05);try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}}}
 cv.addEventListener('pointermove',e=>{if(!ptr)return;const p=loc(e);
  if(ptr.mode==='swap'){ptr.px=p.x;ptr.py=p.y;const dx=(p.x-ptr.sx)/cs,dy=(p.y-ptr.sy)/cs;if(Math.hypot(dx,dy)>.4){const k=(Math.round(Math.atan2(dy,dx)/(Math.PI/4))+8)%8,[dc,dr]=[[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]][k];if(lab&&LABM==='p'){ptr.pv=[dr,dc]}else{swap(ptr.r,ptr.c,dr,dc);ptr=null}}else if(lab&&LABM==='p')ptr.pv=null}
  else{const a=Math.atan2(p.y-cy,p.x-cx);let d=a-ptr.last;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;ptr.acc+=d;ptr.last=a;rot=ptr.acc}});
@@ -1585,7 +1586,7 @@ function bLayout(){const side=W>=H*1.05,gap=Math.max(24,W*.04),bot=side?118:60;l
 function bNewPlayer(i){return{G:null,score:0,combo:0,cleared:0,dropT:1,drops:0,over:false,phase:'idle',rot:0,rotAnim:false,rotT:0,rotQ:0,dragRot:false,lastClear:-99,idle:0,anaT:0,ana:{s:[]},msg:'',msgT:0,pop:'',popT:0,endT:0,tkT:0,shake:0,fuseT:0,fuseF:null,ptr:null,elapsed:0,parts:[],fly:[],cx:0,cy:0,
  cr:6,cc:3,grab:false,pend:0,pendT:0,stun:false,cpuT:2,plan:null,ccx:3,ccy:6,flash:0,sent:0}}
 function bRound(){const pm=(BT.P||[]).map(p=>p&&p.mouse);BT.P=[bNewPlayer(0),bNewPlayer(1)];if(BT.aa)BT.P.forEach((p,i)=>{p.D=BT.aaD[i]});pm.forEach((m,i)=>{if(BT.P[i])BT.P[i].mouse=!!m});bLayout();for(let i=0;i<2;i++){bLoad(i);elapsed=0;build();bSave(i)}BT.st='count';BT.t=3.2;BT.winner=-1;BT.kq=[[],[]];pickTrack()}
-function startBattle(cpu,l){demo=false;lab=false;closeModals();BT.on=true;BT.aa=false;{const r=$('bRe');if(r)r.textContent=tr('bRematch')}BT.cpu=!!cpu;BT.lvl=(l===0||l===1||l===2)?l:1;BT.touch=BT.cpu;try{BT.touchOnly=matchMedia('(hover:none)').matches}catch(e){BT.touchOnly=false}BT.round=1;BT.wins=[0,0];BT.paused=false;classic=false;hintsOn=false;voice=false;K=4;
+function startBattle(cpu,l){demo=false;lab=false;closeModals();BT.on=true;BT.aa=false;{const r=$('bRe');if(r)r.textContent=tr('bRematch')}BT.cpu=!!cpu;BT.lvl=(l===0||l===1||l===2)?l:1;BT.touch=true;BT.pmap={};try{BT.touchOnly=matchMedia('(hover:none)').matches}catch(e){BT.touchOnly=false}BT.round=1;BT.wins=[0,0];BT.paused=false;classic=false;hintsOn=false;voice=false;K=4;
  screen='battle';$('menu').hidden=true;$('ovl').hidden=true;$('hud').hidden=true;layout();bRound()}
 function bQuit(){BT.on=false;BT.aa=false;{const b=$('aaNew');if(b)b.hidden=true}BT.paused=false;closeModals();toMenu();layout()}
 // ---- grey stones
@@ -1698,7 +1699,10 @@ function drawKeys(i,x0,y,w){const p=BT.P[i],pad=p.lastIn==='pad';ctx.save();cons
  if(!pad&&i===1&&!BT.cpu){nl();lab_(tr('kOr'));['←','↑','→','↓'].forEach(cap);lab_(tr('kMove'));cap('R-SHIFT');lab_(tr('kHold'));cap(',');cap('.');lab_(tr('kRot'))}
  ctx.restore()}
 // touch (vs the Professor): pointer input drives player 1's board
-['pointerdown','pointermove','pointerup','pointercancel'].forEach(ev=>{addEventListener(ev,e=>{if(BT.on&&BT.touch&&BT.P.length&&BT.st==='play'&&!BT.paused){if(ev==='pointerdown'&&BT.P[0])BT.P[0].mouse=true;bLoad(0);BT.ptrIn=true}},true);addEventListener(ev,()=>{if(BT.ptrIn){bSave(0);BT.ptrIn=false}})});
+// two humans on one touch screen: each finger is routed to the board it started on
+BT.pmap={};BT.li=0;
+function bPick(e){if(BT.cpu)return 0;if(e.type==='pointerdown'||!(e.pointerId in BT.pmap)){const p=loc(e),a=BT.P[0],b=BT.P[1];const i=(a&&b)?(Math.abs(p.x-a.cx)<=Math.abs(p.x-b.cx)?0:1):0;if(e.type==='pointerdown')BT.pmap[e.pointerId]=i;return i}return BT.pmap[e.pointerId]}
+['pointerdown','pointermove','pointerup','pointercancel'].forEach(ev=>{addEventListener(ev,e=>{if(BT.on&&BT.touch&&BT.P.length&&BT.st==='play'&&!BT.paused){const i=bPick(e);if(ev==='pointerdown'&&BT.P[i])BT.P[i].mouse=true;bLoad(i);BT.li=i;BT.ptrIn=true;BT.ptrI=i}},true);addEventListener(ev,e=>{if(BT.ptrIn){bSave(BT.ptrI);BT.ptrIn=false}if(ev==='pointerup'||ev==='pointercancel')delete BT.pmap[e.pointerId]})});
 
 let bLvlSel=[0,1,2].includes(Number(ls.get('sqx_blvl','1')))?Number(ls.get('sqx_blvl','1')):1;function bLvlSync(){[0,1,2].forEach(i=>$('bl'+i).setAttribute('aria-pressed',i===bLvlSel))}[0,1,2].forEach(i=>$('bl'+i).onclick=()=>{bLvlSel=i;ls.set('sqx_blvl',i);bLvlSync()});bLvlSync();
 function bPadsInfo(){let n=0;try{n=[...(navigator.getGamepads?navigator.getGamepads():[])].filter(Boolean).length}catch(e){}const e=$('bPadsL');if(e)e.textContent=tr('bPads',n)}
@@ -1758,7 +1762,7 @@ addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')mouseUI=true;else 
 const WH={acc:0,t:0,wait:false};
 addEventListener('wheel',e=>{const inRun=screen==='play'&&!demo&&!over&&!anyModalOpen(),inBat=screen==='battle'&&BT.on&&BT.touch&&BT.st==='play'&&!BT.paused&&!anyModalOpen();if(!inRun&&!inBat)return;e.preventDefault();mouseUI=true;GP.show=false;
  const now=performance.now()/1000,d=e.deltaMode===1?e.deltaY*16:e.deltaMode===2?e.deltaY*400:e.deltaY;const gapT=now-WH.t;WH.t=now;if(gapT>.3)WH.acc=0;if(WH.wait&&gapT>.22)WH.wait=false;if(WH.wait)return;WH.acc+=d;if(Math.abs(WH.acc)<30)return;const q=WH.acc>0?1:-1;WH.acc=0;WH.wait=true;
- if(inBat){if(BT.P[0])BT.P[0].mouse=true;BT.kq[0].push({t:'rot',q});return}
+ if(inBat){const bi=bPick(e);if(BT.P[bi])BT.P[bi].mouse=true;BT.kq[bi].push({t:'rot',q});return}
  if(!gpCan()||LC.on||(lab&&labDone))return;rotQ=q;rotT=q*Math.PI/2;if(lab)labCommit(cg());rotAnim=true;sfx.rot()},{passive:false});
 function drawMouseIcon(x,y,s){const w=s*.5,h=s*.78,t=clock*2.2%1;ctx.save();ctx.lineWidth=Math.max(2.5,s*.06);ctx.lineJoin='round';ctx.beginPath();ctx.roundRect(x-w/2,y-h/2,w,h,w*.5);ctx.stroke();ctx.beginPath();ctx.moveTo(x-w/2,y-h*.12);ctx.lineTo(x+w/2,y-h*.12);ctx.moveTo(x,y-h/2);ctx.lineTo(x,y-h*.12);ctx.stroke();
  const wy=y-h*.31;ctx.beginPath();ctx.roundRect(x-w*.09,wy-h*.11+Math.sin(clock*5)*h*.03,w*.18,h*.22,w*.09);ctx.fill();
