@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="squarit-build" content="202612011433"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><meta name="squarit-build" content="202612011457"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>[hidden]{display:none!important}html,body{margin:0}</style>
-<meta name="squarit-build" content="202612011432">
+<meta name="squarit-build" content="202612011457">
 <meta name="robots" content="noindex,nofollow">
 <style>html.gated body>*:not(#gate){visibility:hidden!important}#gate{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#241a55,#08081a 70%);font-family:Rajdhani,"Exo 2","Trebuchet MS",sans-serif;color:#fff;padding:16px}
 #gate form{box-sizing:border-box;width:min(360px,100%);padding:26px 22px;border-radius:20px;background:rgba(20,18,48,.95);border:1px solid rgba(255,210,77,.5);box-shadow:0 12px 40px rgba(0,0,0,.6);text-align:center}
@@ -1594,7 +1594,7 @@ function bLayoutT(){const land=W>=H,M=14,HD=62;let c;
 function bToLocal(i,x,y){const a=BT.ang[i]||0,q=BT.pos[i],dx=x-q[0],dy=y-q[1],c=Math.cos(a),s=Math.sin(a);return{x:q[0]+c*dx+s*dy,y:q[1]-s*dx+c*dy}}
 function bRotBtns(i){const q=BT.pos[i],R=Math.max(22,Math.min(34,cs*.6)),y=q[1]+bw*.22,off=bw/2+30+R;return[{x:q[0]-off,y,R,q:-1},{x:q[0]+off,y,R,q:1}]}
 function drawRotBtn(b){ctx.save();ctx.beginPath();ctx.arc(b.x,b.y,b.R,0,6.283);ctx.fillStyle='rgba(255,255,255,.1)';ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='rgba(255,255,255,.35)';ctx.stroke();
- const r=b.R*.5;ctx.strokeStyle='#fff';ctx.fillStyle='#fff';ctx.lineWidth=Math.max(3,b.R*.13);ctx.lineCap='round';ctx.beginPath();const cw=b.q>0,a0=cw?-2.36:-.79,ae=cw?a0+4.2:a0-4.2;ctx.arc(b.x,b.y,r,a0,ae,!cw);ctx.stroke();
+ const r=b.R*.5;ctx.strokeStyle='#fff';ctx.fillStyle='#fff';ctx.lineWidth=Math.max(3,b.R*.13);ctx.lineCap='round';ctx.beginPath();const cw=b.q>0,a0=cw?0.35:Math.PI-0.35,ae=cw?-Math.PI/2-0.05:-Math.PI/2+0.05+2*Math.PI;ctx.arc(b.x,b.y,r,a0,cw?a0+(Math.PI*2-0.35-Math.PI/2+0.05):a0-(Math.PI*2-0.35-Math.PI/2+0.05),!cw);ctx.stroke();
  const hx=b.x+Math.cos(ae)*r,hy=b.y+Math.sin(ae)*r,tg=ae+(cw?Math.PI/2:-Math.PI/2),hs=b.R*.32;ctx.beginPath();ctx.moveTo(hx+Math.cos(tg)*hs,hy+Math.sin(tg)*hs);ctx.lineTo(hx+Math.cos(tg+2.3)*hs,hy+Math.sin(tg+2.3)*hs);ctx.lineTo(hx+Math.cos(tg-2.3)*hs,hy+Math.sin(tg-2.3)*hs);ctx.closePath();ctx.fill();ctx.restore()}
 function bNewPlayer(i){return{G:null,score:0,combo:0,cleared:0,dropT:1,drops:0,over:false,phase:'idle',rot:0,rotAnim:false,rotT:0,rotQ:0,dragRot:false,lastClear:-99,idle:0,anaT:0,ana:{s:[]},msg:'',msgT:0,pop:'',popT:0,endT:0,tkT:0,shake:0,fuseT:0,fuseF:null,ptr:null,elapsed:0,parts:[],fly:[],cx:0,cy:0,
  cr:6,cc:3,grab:false,pend:0,pendT:0,stun:false,cpuT:2,plan:null,ccx:3,ccy:6,flash:0,sent:0}}
