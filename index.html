@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="squarit-build" content="202612011737"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><meta name="squarit-build" content="202612011745"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>[hidden]{display:none!important}html,body{margin:0}</style>
-<meta name="squarit-build" content="202612011737">
+<meta name="squarit-build" content="202612011745">
 <meta name="robots" content="noindex,nofollow">
 <style>html.gated body>*:not(#gate){visibility:hidden!important}#gate{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#241a55,#08081a 70%);font-family:Rajdhani,"Exo 2","Trebuchet MS",sans-serif;color:#fff;padding:16px}
 #gate form{box-sizing:border-box;width:min(360px,100%);padding:26px 22px;border-radius:20px;background:rgba(20,18,48,.95);border:1px solid rgba(255,210,77,.5);box-shadow:0 12px 40px rgba(0,0,0,.6);text-align:center}
@@ -356,6 +356,7 @@ html.nocur,html.nocur *{cursor:none!important}
 <div class="row2"><span data-i="gfxL">Gem effects</span><div class="seg" role="group" aria-label="Gem effects" data-ia="gfxL"><button data-i="on" id="gfxOn" aria-pressed="true">On</button><button data-i="off" id="gfxOff" aria-pressed="false">Off</button></div></div>
 <div class="row2"><span data-i="cbL">Colour-blind symbols</span><div class="seg" role="group" aria-label="Colour-blind symbols" data-ia="cbL"><button data-i="on" id="cbOn" aria-pressed="false">On</button><button data-i="off" id="cbOff" aria-pressed="true">Off</button></div></div>
 <div class="row2"><span data-i="qaL">Auto quality</span><div class="seg" role="group" aria-label="Auto quality" data-ia="qaL"><button data-i="on" id="qaOn" aria-pressed="true">On</button><button data-i="off" id="qaOff" aria-pressed="false">Off</button></div></div>
+<div class="row2"><span data-i="frL">Frame rate</span><div class="seg" role="group" aria-label="Frame rate" data-ia="frL"><button id="fr60" aria-pressed="true">60</button><button id="fr120" aria-pressed="false">120</button></div></div>
 <div class="row2"><span data-i="fpsL">Show FPS</span><div class="seg" role="group" aria-label="Show FPS" data-ia="fpsL"><button data-i="on" id="fpsOn" aria-pressed="false">On</button><button data-i="off" id="fpsOff" aria-pressed="true">Off</button></div></div>
 <div class="row2"><span data-i="pcL">Professor watches you</span><div class="seg" role="group" aria-label="Professor watches you" data-ia="pcL"><button data-i="on" id="pcOn" aria-pressed="false">On</button><button data-i="off" id="pcOff" aria-pressed="true">Off</button></div></div>
 <div class="row2" id="pvRow"><span data-i="pvL">Professor speaks</span><div class="seg" role="group" aria-label="Professor speaks" data-ia="pvL"><button data-i="on" id="pvOn" aria-pressed="true">On</button><button data-i="off" id="pvOff" aria-pressed="false">Off</button></div></div>
@@ -2731,7 +2732,7 @@ function pvDraw(){if(!pvOn()||screen!=='play'||!spr||!spr.length)return;if(!ptr&
 
 // ---- 60 fps cap, optional FPS counter (Settings > Show FPS) and automatic quality steps (Settings > Auto quality)
 // quality tiers: 1 = no blur glows on the main canvas, 2 = canvas resolution capped at 1.5x, 3 = capped at 1x
-{const XF={"en": {"fpsL": "Show FPS", "qaL": "Auto quality"}, "fr": {"fpsL": "Afficher les IPS", "qaL": "Qualité auto"}, "sv": {"fpsL": "Visa FPS", "qaL": "Autokvalitet"}, "es": {"fpsL": "Mostrar FPS", "qaL": "Calidad automática"}, "zh": {"fpsL": "显示帧率", "qaL": "自动画质"}, "ro": {"fpsL": "Afișează FPS", "qaL": "Calitate automată"}, "uk": {"fpsL": "Показувати FPS", "qaL": "Автоякість"}, "hi": {"fpsL": "FPS दिखाओ", "qaL": "स्वचालित गुणवत्ता"}};for(const k in XF)if(L[k])Object.assign(L[k],XF[k]);try{applyLang()}catch(e){}
+{const XF={"en": {"frL": "Frame rate", "fpsL": "Show FPS", "qaL": "Auto quality"}, "fr": {"frL": "Fréquence d'images", "fpsL": "Afficher les IPS", "qaL": "Qualité auto"}, "sv": {"frL": "Bildfrekvens", "fpsL": "Visa FPS", "qaL": "Autokvalitet"}, "es": {"frL": "Frecuencia de imagen", "fpsL": "Mostrar FPS", "qaL": "Calidad automática"}, "zh": {"frL": "帧率", "fpsL": "显示帧率", "qaL": "自动画质"}, "ro": {"frL": "Rată de cadre", "fpsL": "Afișează FPS", "qaL": "Calitate automată"}, "uk": {"frL": "Частота кадрів", "fpsL": "Показувати FPS", "qaL": "Автоякість"}, "hi": {"frL": "फ्रेम रेट", "fpsL": "FPS दिखाओ", "qaL": "स्वचालित गुणवत्ता"}};for(const k in XF)if(L[k])Object.assign(L[k],XF[k]);try{applyLang()}catch(e){}
  const P=CanvasRenderingContext2D.prototype,dB=Object.getOwnPropertyDescriptor(P,'shadowBlur'),dC=Object.getOwnPropertyDescriptor(P,'shadowColor');
  if(dB&&dB.set)Object.defineProperty(P,'shadowBlur',{configurable:true,enumerable:dB.enumerable,get:dB.get,set(v){dB.set.call(this,(window.QL>=1&&this.canvas===cv)?0:v)}});
  if(dC&&dC.set)Object.defineProperty(P,'shadowColor',{configurable:true,enumerable:dC.enumerable,get:dC.get,set(v){dC.set.call(this,(window.QL>=1&&this.canvas===cv)?'rgba(0,0,0,0)':v)}});
@@ -2743,7 +2744,8 @@ function pvDraw(){if(!pvOn()||screen!=='play'||!spr||!spr.length)return;if(!ptr&
   if(fon){fr++;acc+=d;ts.push([t,d]);while(ts.length&&t-ts[0][0]>10000)ts.shift();
    if(acc>=500){const fps=Math.round(fr*1000/acc);fr=0;acc=0;let w=0;const arr=ts.map(x=>x[1]).sort((x,y)=>y-x);w=arr[0]||0;const n=Math.max(1,Math.ceil(arr.length*.01)),low=arr.slice(0,n).reduce((x,y)=>x+y,0)/n;
     const m=Math.floor((t-t0)/60000),sc=Math.floor((t-t0)/1000)%60;fb.style.color=fps>=55?'#b6ffb0':fps>=40?'#ffe27a':'#ff8f8f';
-    fb.textContent=fps+' FPS  ·  1% low '+Math.round(1000/low)+'\nworst '+Math.round(w)+' ms  ·  '+m+':'+String(sc).padStart(2,'0')+'  ·  Q'+(window.QL||0)}}
+    let rm=0,ex=0,unev=0;try{rm=rawM;ex=rm*((capMs&&!window.FR120)?2:1)}catch(e){}if(ex>0)for(const x of ts)if(Math.abs(x[1]-ex)>ex*.4)unev++;
+    fb.textContent=fps+' FPS  ·  1% low '+Math.round(1000/low)+'\nworst '+Math.round(w)+' ms  ·  '+m+':'+String(sc).padStart(2,'0')+'  ·  Q'+(window.QL||0)+'\nscreen '+(rm?Math.round(1000/rm):'?')+' Hz  ·  uneven '+unev+'/10s'}}
   if(qa&&(screen==='play'||screen==='battle')&&(window.QL||0)<3){sW+=d;nW++;if(nW>=45){const avg=sW/nW;nW=0;sW=0;strike=avg>19.5?strike+1:0;if(strike>=2&&t-qT>4000){strike=0;qT=t;setQ((window.QL||0)+1,true)}}}else if(!(screen==='play'||screen==='battle')){nW=0;sW=0;strike=0}};
  function setFps(v){fon=v;ls.set('sqx_fps',v?'1':'0');$('fpsOn').setAttribute('aria-pressed',v);$('fpsOff').setAttribute('aria-pressed',!v);mkBox();if(v){fb.style.display='block';fb.textContent='… FPS';fr=0;acc=0;ts=[];t0=performance.now()}else fb.style.display='none'}
  function setQa(v){qa=v;ls.set('sqx_qa',v?'1':'0');$('qaOn').setAttribute('aria-pressed',v);$('qaOff').setAttribute('aria-pressed',!v);if(!v){ls.set('sqx_q','0');setQ(0,false)}strike=0;nW=0;sW=0}
@@ -2830,11 +2832,12 @@ function eqDraw(){if(!DAILY||DAYV()!=8)return;ctx.save();ctx.globalCompositeOper
 }
 
 $('sbPrev').onclick=()=>{if(sbOff<6){sbOff++;renderScores()}};$('sbNext').onclick=()=>{if(sbOff>0){sbOff--;renderScores()}};$('sbToday').onclick=()=>{sbOff=0;renderScores()};
+{const setFr=v=>{window.FR120=v;try{localStorage.setItem('sqx_fr',v?'120':'60')}catch(e){}$('fr60').setAttribute('aria-pressed',!v);$('fr120').setAttribute('aria-pressed',v)};let v0=false;try{v0=localStorage.getItem('sqx_fr')==='120'}catch(e){}$('fr60').onclick=()=>setFr(false);$('fr120').onclick=()=>setFr(true);setFr(v0)}
 let last=0,loopErr=0,rawT=0,rawN=0,capMs=0,rawM=0,capK=0;const rawA=[];const mExitEl=$('mExit');(function f(t){requestAnimationFrame(f);
  // 60 fps cap: measure the screen's real refresh interval, then only run a frame once ~1/60 s has passed (120 Hz screens run every 2nd refresh)
  {const rd=t-rawT;rawT=t;if(rd>0&&rd<50){rawA.push(rd);if(rawA.length>90)rawA.shift();if(++rawN%60===0&&rawA.length>=40){const m=rawA.slice().sort((x,y)=>x-y)[rawA.length>>1];rawM=m;capMs=m<10?16.67-m/2:0}}}
  // run every 2nd refresh on 120 Hz screens (count refreshes, not ms, so timestamp wobble can't cause a 3-refresh gap)
- if(capMs){if(++capK<2&&t-last<capMs*1.6)return;capK=0}
+ if(capMs&&!window.FR120){if(++capK<2&&t-last<capMs*1.6)return;capK=0}
  try{if(window.GFH)GFH(t);
  // snap dt to whole screen refreshes: iOS timestamps wobble a little, which made movement look uneven
  let rdt=t-last;if(rawM>0&&rdt>0){const step=rawM;rdt=Math.max(1,Math.round(rdt/step))*step}const dt=Math.min(.05,rdt/1000||0);last=t;clock+=dt;if(screen==='play'&&mExitEl.hidden){const gd=dt*slowK();if(!over)elapsed+=gd;update(gd);tick(gd)}else if(screen==='over')update(dt);perfTick(dt);demoTick(dt);curTick();padTick(dt);lcTick(dt);dangerTick(dt);shatterTick(dt);xTick(dt);if(screen==='battle'){battleFrame(dt);xDraw()}else if(screen!=='menu'){draw();rotTrail();dangerDraw();padDraw();lcDraw();xDraw();perfDraw();if(demo)drawDemo()}else{demoFrame(dt);menuBgFrame(dt)}if(over&&screen==='play'&&!classic&&!demo){if(RM)gameOver();else if(!OVF.on)shatterStart()}}catch(e){if(loopErr++<3)console.error('SQUARIT frame error',e);if(over&&screen==='play'&&!demo){try{OVF.on=false;gameOver()}catch(_){}}}})(0);
