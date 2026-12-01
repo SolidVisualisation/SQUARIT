@@ -67,7 +67,7 @@ create or replace function public.squarit_ban(p_key text, p_pid text, p_ban bool
 returns integer language plpgsql security definer set search_path = public as $$
 declare n integer := 0; m integer := 0;
 begin
-  if encode(sha256(convert_to(coalesce(p_key,''),'UTF8')),'hex') <> 'bc310f3c584b6468e22f2facbe33fdc06e68a7ca301f9a11b52feee8a05c13c3' then
+  if encode(sha256(convert_to(coalesce(p_key,''),'UTF8')),'hex') <> 'a1076454663dd3992293403d1b581274409aa1511037715af140d1c2e3cebcc9' then
     raise exception 'wrong passphrase';
   end if;
   if p_ban then
