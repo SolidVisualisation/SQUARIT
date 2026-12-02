@@ -451,7 +451,7 @@ html.nocur,html.nocur *{cursor:none!important}
 </div></div>
 <script>
 const TRIAL=(()=>{let on=!!document.querySelector('meta[name="squarit-edition"][content="demo"]');try{const q=location.hash+location.search;if(/[#?&]notrial\b/.test(q)){localStorage.removeItem('sqx_trial_test')}else if(/[#?&]trial(=1)?\b/.test(q)){localStorage.setItem('sqx_trial_test','1')}if(localStorage.getItem('sqx_trial_test')==='1')on=true}catch(e){on=on||/[#?&]trial(=1)?\b/.test(location.hash+location.search)}return on})();
-const TR={cap:false,free:false,t:0,done:false,mode:'',CAP:180,LABMAX:5,FREE_AFTER:30};
+const TR={cap:false,free:false,t:0,done:false,mode:'',CAP:120,LABMAX:5,FREE_AFTER:30};
 const N=8,COMBO_WIN=4,cv=document.getElementById('cv');let ctx=cv.getContext('2d');
 const FF='Rajdhani,"Exo 2","Trebuchet MS",sans-serif';
 const $=id=>document.getElementById(id);
