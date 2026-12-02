@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="squarit-build" content="202612021204"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><meta name="squarit-build" content="202612021239"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>[hidden]{display:none!important}html,body{margin:0}</style>
-<meta name="squarit-build" content="202612021204">
+<meta name="squarit-build" content="202612021239">
 <meta name="robots" content="noindex,nofollow">
 <style>html.gated body>*:not(#gate){visibility:hidden!important}#gate{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#241a55,#08081a 70%);font-family:Rajdhani,"Exo 2","Trebuchet MS",sans-serif;color:#fff;padding:16px}
 #gate form{box-sizing:border-box;width:min(360px,100%);padding:26px 22px;border-radius:20px;background:rgba(20,18,48,.95);border:1px solid rgba(255,210,77,.5);box-shadow:0 12px 40px rgba(0,0,0,.6);text-align:center}
@@ -450,7 +450,7 @@ html.nocur,html.nocur *{cursor:none!important}
 <div class="row"><button class="play" id="trBuy" type="button">Buy full version</button><button class="ghost" id="trBack" type="button">Back to menu</button></div>
 </div></div>
 <script>
-const TRIAL=/[?&]trial=1\b/.test(location.search)||!!document.querySelector('meta[name="squarit-edition"][content="demo"]');
+const TRIAL=(()=>{let on=!!document.querySelector('meta[name="squarit-edition"][content="demo"]');try{const q=location.hash+location.search;if(/[#?&]notrial\b/.test(q)){localStorage.removeItem('sqx_trial_test')}else if(/[#?&]trial(=1)?\b/.test(q)){localStorage.setItem('sqx_trial_test','1')}if(localStorage.getItem('sqx_trial_test')==='1')on=true}catch(e){on=on||/[#?&]trial(=1)?\b/.test(location.hash+location.search)}return on})();
 const TR={cap:false,free:false,t:0,done:false,mode:'',CAP:180,LABMAX:5,FREE_AFTER:30};
 const N=8,COMBO_WIN=4,cv=document.getElementById('cv');let ctx=cv.getContext('2d');
 const FF='Rajdhani,"Exo 2","Trebuchet MS",sans-serif';
