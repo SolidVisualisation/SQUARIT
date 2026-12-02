@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="squarit-build" content="202612022026"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><meta name="squarit-build" content="202612022032"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>[hidden]{display:none!important}html,body{margin:0}</style>
-<meta name="squarit-build" content="202612022026">
+<meta name="squarit-build" content="202612022032">
 <meta name="robots" content="noindex,nofollow">
 <style>html.gated body>*:not(#gate){visibility:hidden!important}#gate{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#241a55,#08081a 70%);font-family:Rajdhani,"Exo 2","Trebuchet MS",sans-serif;color:#fff;padding:16px}
 #gate form{box-sizing:border-box;width:min(360px,100%);padding:26px 22px;border-radius:20px;background:rgba(20,18,48,.95);border:1px solid rgba(255,210,77,.5);box-shadow:0 12px 40px rgba(0,0,0,.6);text-align:center}
@@ -1664,7 +1664,7 @@ function bAct(i){const p=BT.P[i];for(const a of BT.kq[i].splice(0)){if(over||BT.
   const m=G[o.r][o.c],t=G[p.cr][p.cc];if(phase!=='idle'||!settled()||rotAnim||!m||!t||m.st||t.st){if(m)m.sh=.3;sfx.nope();p.cr=o.r;p.cc=o.c;continue}
   swap(o.r,o.c,dr,dc);if(G[p.cr][p.cc]!==m){p.cr=o.r;p.cc=o.c}continue}
  if(p.gr){p.cr=Math.max(0,p.gr.r-1,Math.min(N-1,p.gr.r+1,p.cr+a.dr));p.cc=Math.max(0,p.gr.c-1,Math.min(N-1,p.gr.c+1,p.cc+a.dc))}
- else{p.cr=Math.max(0,Math.min(N-1,p.cr+a.dr));p.cc=Math.max(0,Math.min(N-1,p.cc+a.dc))}}}
+ else{const r0=p.cr,c0=p.cc;p.cr=(p.cr+a.dr+N)%N;p.cc=(p.cc+a.dc+N)%N;if(Math.abs(p.cr-r0)>1||Math.abs(p.cc-c0)>1){p.ccx=p.cc;p.ccy=p.cr}}}}  // free cursor wraps around the board edges
 // ---- the Professor as opponent
 const BCPU=[{n:'bEasy',t:[4.4,6.8],fum:.3,mv:1.2},{n:'bNormal',t:[2,3.3],fum:.16,mv:.6},{n:'bHard',t:[1.1,2],fum:.07,mv:.4}];
 function bCpu(dt,i=1){const p=BT.P[i],D=p.D||BCPU[BT.lvl];p.ccx+=(p.cc-p.ccx)*Math.min(1,dt*14);p.ccy+=(p.cr-p.ccy)*Math.min(1,dt*14);if(over||BT.st!=='play')return;p.cpuT-=dt;
@@ -1775,7 +1775,7 @@ function padTick(dt){const s=gpRead();if(!s){GP.b=[];GP.dir=null;return}const pr
  if(ed(3)){if(lab)labUndo();else{const b=vis('drop');if(b)b.click()}}
  const rq=(ed(4)||ed(6))?-1:(ed(5)||ed(7))?1:0;if(rq&&gpCan()&&!LC.on&&!(lab&&labDone)){if(GP.gr){GP.cr=GP.gr.r;GP.cc=GP.gr.c;GP.gr=null}rotQ=rq;rotT=rq*Math.PI/2;if(lab)labCommit(cg());rotAnim=true;sfx.rot()}
  if(ed(0)){const m=G[GP.cr]&&G[GP.cr][GP.cc];GP.gr=m?{r:GP.cr,c:GP.cc}:null}
- if(fire){const g=GP.gr;if(g){GP.cr=Math.max(0,g.r-1,Math.min(N-1,g.r+1,GP.cr+fire[0]));GP.cc=Math.max(0,g.c-1,Math.min(N-1,g.c+1,GP.cc+fire[1]))}else{GP.cr=Math.max(0,Math.min(N-1,GP.cr+fire[0]));GP.cc=Math.max(0,Math.min(N-1,GP.cc+fire[1]))}}
+ if(fire){const g=GP.gr;if(g){GP.cr=Math.max(0,g.r-1,Math.min(N-1,g.r+1,GP.cr+fire[0]));GP.cc=Math.max(0,g.c-1,Math.min(N-1,g.c+1,GP.cc+fire[1]))}else{GP.cr=(GP.cr+fire[0]+N)%N;GP.cc=(GP.cc+fire[1]+N)%N}}  // free cursor wraps around the board edges
  if(rel(0)&&GP.gr){const o=GP.gr;GP.gr=null;const dr=GP.cr-o.r,dc=GP.cc-o.c;if(dr||dc){const m=G[o.r][o.c],t=G[GP.cr][GP.cc];if(!gpCan()||!m||!t){if(m)m.sh=.3;sfx.nope();GP.cr=o.r;GP.cc=o.c}else{swap(o.r,o.c,dr,dc);if(G[GP.cr][GP.cc]!==m){GP.cr=o.r;GP.cc=o.c}}}}}
 function padDraw(){if(!GP.show||screen!=='play'||demo||over)return;const col='#ffd24d';ctx.setTransform(dpr,0,0,dpr,0,0);ctx.save();ctx.translate(cx,cy);ctx.rotate(rot);ctx.translate(-bw/2,-bw/2);
  ctx.lineWidth=Math.max(3,cs*.08);ctx.strokeStyle=col;ctx.shadowColor=col;ctx.shadowBlur=GP.gr?18:8;ctx.globalAlpha=GP.gr?1:.6+.4*Math.sin(clock*7);rr(GP.cc*cs+2,GP.cr*cs+2,cs-4,cs-4,cs*.22);ctx.stroke();
