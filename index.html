@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="squarit-build" content="202612022051"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><meta name="squarit-build" content="202612022055"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>[hidden]{display:none!important}html,body{margin:0}</style>
-<meta name="squarit-build" content="202612022051">
+<meta name="squarit-build" content="202612022055">
 <meta name="robots" content="noindex,nofollow">
 <style>html.gated body>*:not(#gate){visibility:hidden!important}#gate{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#241a55,#08081a 70%);font-family:Rajdhani,"Exo 2","Trebuchet MS",sans-serif;color:#fff;padding:16px}
 #gate form{box-sizing:border-box;width:min(360px,100%);padding:26px 22px;border-radius:20px;background:rgba(20,18,48,.95);border:1px solid rgba(255,210,77,.5);box-shadow:0 12px 40px rgba(0,0,0,.6);text-align:center}
@@ -1060,7 +1060,8 @@ function drawPadHelp(xc,yc,s,isLab){
   swap:(x,y)=>{const L=u*.45;ctx.beginPath();ctx.moveTo(x-L,y-u*.16);ctx.lineTo(x+L,y-u*.16);ctx.moveTo(x+L,y+u*.16);ctx.lineTo(x-L,y+u*.16);ctx.stroke();ar(x+L,y-u*.16,0,u*.22);ar(x-L,y+u*.16,Math.PI,u*.22)},
   bulb:(x,y)=>{ctx.beginPath();ctx.arc(x,y-u*.1,u*.3,0,7);ctx.fill();ctx.fillRect(x-u*.15,y+u*.2,u*.3,u*.1);ctx.fillRect(x-u*.1,y+u*.34,u*.2,u*.07)},
   menu:(x,y)=>{for(let i=-1;i<=1;i++){ctx.beginPath();ctx.moveTo(x-u*.32,y+i*u*.22);ctx.lineTo(x+u*.32,y+i*u*.22);ctx.stroke()}},
-  aim:(x,y)=>{const L=u*.38;ctx.beginPath();ctx.moveTo(x-L,y);ctx.lineTo(x+L,y);ctx.moveTo(x,y-L);ctx.lineTo(x,y+L);ctx.stroke();[0,1.57,3.14,4.71].forEach(a=>ar(x+Math.cos(a)*L,y+Math.sin(a)*L,a,u*.18))},
+  aim:(x,y)=>{const L=u*.5,g=u*.14;[0,1.5708,3.1416,4.7124].forEach(a=>{const c=Math.cos(a),n=Math.sin(a);ctx.beginPath();ctx.moveTo(x+c*g,y+n*g);ctx.lineTo(x+c*(L-u*.1),y+n*(L-u*.1));ctx.stroke();ar(x+c*L,y+n*L,a,u*.22)})},
+  sel:(x,y)=>{const q=u*.36,k=u*.2;ctx.beginPath();[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([a,b])=>{ctx.moveTo(x+a*q,y+b*(q-k));ctx.lineTo(x+a*q,y+b*q);ctx.lineTo(x+a*(q-k),y+b*q)});ctx.stroke();ctx.beginPath();ctx.arc(x,y,u*.1,0,7);ctx.fill()},
   undo:(x,y)=>{const R=u*.32;ctx.beginPath();ctx.arc(x,y+u*.06,R,-2.9,.3);ctx.stroke();ar(x+Math.cos(-2.9)*R,y+u*.06+Math.sin(-2.9)*R,-2.9-Math.PI/2+.2,u*.24)},
   restart:(x,y)=>G.rotR(x,y)};
  const co=(tx,ty,ix,iy,g)=>{
@@ -1073,10 +1074,9 @@ function drawPadHelp(xc,yc,s,isLab){
  // targets measured on the artwork (px/660 from its centre); icons around it
  co(-.29,-.365,-.68,-.42,G.rotL);
  co(-.31,-.19,-.68,-.12,G.aim);
- co(.176,-.174,.2,-.56,G.bulb);
  co(.29,-.365,.68,-.42,G.rotR);
  co(.368,-.15,.68,.0,G.menu);
- co(.295,-.056,.68,.17,G.swap);
+ co(.295,-.056,.68,.17,G.sel);
  if(isLab){co(.295,-.226,.68,-.21,G.undo);co(-.074,-.17,-.12,-.56,G.restart)}
  ctx.restore()}
 // ---- input
