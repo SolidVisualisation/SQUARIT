@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="squarit-build" content="202612022111"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><meta name="squarit-build" content="202612022114"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>[hidden]{display:none!important}html,body{margin:0}</style>
-<meta name="squarit-build" content="202612022111">
+<meta name="squarit-build" content="202612022114">
 <meta name="robots" content="noindex,nofollow">
 <style>html.gated body>*:not(#gate){visibility:hidden!important}#gate{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#241a55,#08081a 70%);font-family:Rajdhani,"Exo 2","Trebuchet MS",sans-serif;color:#fff;padding:16px}
 #gate form{box-sizing:border-box;width:min(360px,100%);padding:26px 22px;border-radius:20px;background:rgba(20,18,48,.95);border:1px solid rgba(255,210,77,.5);box-shadow:0 12px 40px rgba(0,0,0,.6);text-align:center}
@@ -1051,7 +1051,7 @@ function drawPadHelp(xc,yc,s,isLab){
  const u=s*.1,X=v=>xc+v*s,Y=v=>yc+v*s;
  ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
  const circ=(x,y,r)=>{ctx.beginPath();ctx.arc(x,y,r,0,7)};
- if(PADIMG.complete&&PADIMG.naturalWidth){ctx.shadowColor='rgba(140,150,255,.5)';ctx.shadowBlur=s*.05;ctx.drawImage(PADIMG,X(-.515),Y(-.371),s*1.0303,s*.747);ctx.shadowBlur=0;ctx.shadowColor='transparent'}
+ if(PADIMG.complete&&PADIMG.naturalWidth){ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.drawImage(PADIMG,X(-.515),Y(-.371),s*1.0303,s*.747)}
  // LB / RB on the bumpers
  [['LB',-1],['RB',1]].forEach(([t,d])=>{const w=s*.14,h=s*.07,x=X(d*.29)-w/2,y=Y(-.405)-h/2,r=h/2;ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();ctx.fill();ctx.fillStyle='#262a50';ctx.font='800 '+Math.round(s*.048)+'px '+FF;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t,X(d*.29),Y(-.403))});
  const ar=(x,y,a,sz)=>{ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+Math.cos(a+2.5)*sz,y+Math.sin(a+2.5)*sz);ctx.lineTo(x+Math.cos(a-2.5)*sz,y+Math.sin(a-2.5)*sz);ctx.closePath();ctx.fill()};
@@ -1068,8 +1068,7 @@ function drawPadHelp(xc,yc,s,isLab){
  const co=(tx,ty,ix,iy,g)=>{
   const lw=Math.max(1.5,s*.009);ctx.strokeStyle='rgba(255,255,255,.9)';ctx.fillStyle='#fff';ctx.lineWidth=lw;
   const ex=X(ix),ey=Y(iy),dx=X(tx)-ex,dy=Y(ty)-ey,dl=Math.hypot(dx,dy),r=u*.75;
-  ctx.shadowColor='rgba(0,0,0,.7)';ctx.shadowBlur=3;
-  ctx.beginPath();ctx.moveTo(ex+dx/dl*r,ey+dy/dl*r);ctx.lineTo(X(tx),Y(ty));ctx.strokeStyle='#15163a';ctx.lineWidth=lw+Math.max(3,s*.016);ctx.stroke();ctx.strokeStyle='#fff';ctx.lineWidth=lw;ctx.stroke();ctx.fillStyle='#15163a';circ(X(tx),Y(ty),lw*1.8+2);ctx.fill();ctx.fillStyle='#ffd24d';circ(X(tx),Y(ty),lw*1.8);ctx.fill();ctx.shadowBlur=0;ctx.shadowColor='transparent';
+  ctx.beginPath();ctx.moveTo(ex+dx/dl*r,ey+dy/dl*r);ctx.lineTo(X(tx),Y(ty));ctx.strokeStyle='#15163a';ctx.lineWidth=lw+Math.max(3,s*.016);ctx.stroke();ctx.strokeStyle='#fff';ctx.lineWidth=lw;ctx.stroke();ctx.fillStyle='#15163a';circ(X(tx),Y(ty),lw*1.8+2);ctx.fill();ctx.fillStyle='#ffd24d';circ(X(tx),Y(ty),lw*1.8);ctx.fill();
   ctx.fillStyle='rgba(30,30,70,.88)';ctx.strokeStyle='rgba(255,255,255,.85)';circ(ex,ey,r);ctx.fill();ctx.stroke();
   ctx.strokeStyle=ctx.fillStyle='#fff';ctx.lineWidth=Math.max(2,u*.11);g(ex,ey)};
  // targets measured on the artwork (px/660 from its centre); icons around it
