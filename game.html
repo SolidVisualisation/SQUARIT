@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="squarit-build" content="202612022011"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><meta name="squarit-build" content="202612022015"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>[hidden]{display:none!important}html,body{margin:0}</style>
-<meta name="squarit-build" content="202612022011">
+<meta name="squarit-build" content="202612022015">
 <meta name="robots" content="noindex,nofollow">
 <style>html.gated body>*:not(#gate){visibility:hidden!important}#gate{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#241a55,#08081a 70%);font-family:Rajdhani,"Exo 2","Trebuchet MS",sans-serif;color:#fff;padding:16px}
 #gate form{box-sizing:border-box;width:min(360px,100%);padding:26px 22px;border-radius:20px;background:rgba(20,18,48,.95);border:1px solid rgba(255,210,77,.5);box-shadow:0 12px 40px rgba(0,0,0,.6);text-align:center}
@@ -254,7 +254,7 @@ html.nocur,html.nocur *{cursor:none!important}
 </style>
 <canvas id="cv"></canvas>
 <div class="bar" id="hud" hidden><div class="score"><small data-i="score">SCORE</small><span id="sc">0</span><small id="tm">TIME 0:00</small><small id="dRank" class="drace" hidden></small><small id="dGhost" class="drace" hidden></small></div>
-<div class="btns"><button class="sm" id="hintb" data-i="hint">Hint</button><button class="sm tg" id="hintsw" aria-pressed="true">Hints: On</button><button class="sm" id="drop" data-i="drop">Drop now</button><button class="sm" id="undob" data-i="undo" hidden>Undo</button><button class="sm" id="resetb" data-i="restartL" hidden>Restart</button><button class="sm" id="lvlsb" data-i="labLevels" hidden>Levels</button><button class="ib" id="snd" aria-label="Sound" data-ia="sound" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg></button><button style="display:none" class="ib" id="voc" aria-label="Voice" data-ia="voice" aria-pressed="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.6 2.7-6 6-6s6 2.4 6 6"/><path d="M16.5 6.5a4 4 0 0 1 0 5"/><path d="M19 4.5a7 7 0 0 1 0 9"/></svg></button><button class="ib" id="mus" aria-label="Music" data-ia="mus" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></button><button class="sm" id="menub" data-i="menu">Menu</button></div></div>
+<div class="btns"><button class="sm" id="hintb" data-i="hint">Hint</button><button class="sm tg" id="hintsw" aria-pressed="true">Hints: On</button><button class="sm" id="undob" data-i="undo" hidden>Undo</button><button class="sm" id="resetb" data-i="restartL" hidden>Restart</button><button class="sm" id="lvlsb" data-i="labLevels" hidden>Levels</button><button class="ib" id="snd" aria-label="Sound" data-ia="sound" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg></button><button style="display:none" class="ib" id="voc" aria-label="Voice" data-ia="voice" aria-pressed="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.6 2.7-6 6-6s6 2.4 6 6"/><path d="M16.5 6.5a4 4 0 0 1 0 5"/><path d="M19 4.5a7 7 0 0 1 0 9"/></svg></button><button class="ib" id="mus" aria-label="Music" data-ia="mus" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></button><button class="sm" id="menub" data-i="menu">Menu</button></div></div>
 
 <div id="wipe" aria-hidden="true"></div>
 <button id="bMenu" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg><span data-i="mainMenu">Main menu</span></button>
@@ -1169,7 +1169,7 @@ function leaveRun(){if(classic||screen!=='play'||over||score<=0){toMenu();return
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&screen==='play'&&!classic&&!over&&!demo)autoSave(true)});
 
 // ---- screens
-function syncHud(){$('drop').hidden=classic;$('hintb').hidden=!hintsOn;['undob','resetb','lvlsb'].forEach(i=>$(i).hidden=!lab);document.querySelector('#hud .score').style.visibility=lab?'hidden':'';const hw=$('hintsw');hw.hidden=lab;hw.disabled=!classic;hw.setAttribute('aria-pressed',hintsOn);hw.textContent=(classic?'':'🔒 ')+tr(hintsOn?'hintsOn':'hintsOff')}
+function syncHud(){$('hintb').hidden=!hintsOn;['undob','resetb','lvlsb'].forEach(i=>$(i).hidden=!lab);document.querySelector('#hud .score').style.visibility=lab?'hidden':'';const hw=$('hintsw');hw.hidden=lab;hw.disabled=!classic;hw.setAttribute('aria-pressed',hintsOn);hw.textContent=(classic?'':'🔒 ')+tr(hintsOn?'hintsOn':'hintsOff')}
 function startGame(chill,hints){demo=false;lab=false;BT.on=false;classic=chill;voice=chill?voiceC:voiceR;syncSnd();hintsOn=chill?chillHints:hints;screen='play';$('menu').hidden=true;$('ovl').hidden=true;$('hud').hidden=false;$('menub').textContent=tr('menu');menuArm=-99;autoMax=0;leftRun=false;syncHud();restart()}
 function toMenu(){screen='menu';over=false;lab=false;labMenu();if(window.speechSynthesis)try{speechSynthesis.cancel()}catch(e){}$('menub').textContent=tr('menu');menuArm=-99;$('ovl').hidden=true;$('hud').hidden=true;$('menu').hidden=false;$('menu').scrollTop=0;refreshBoards()}
 function gameOver(){screen='over';$('ovTitle').dataset.i=leftRun?'overLeft':'over';$('ovTitle').textContent=tr(leftRun?'overLeft':'over');leftRun=false;const k=boardKey();if(score>localBest(k)&&!(typeof DVF!=='undefined'&&DVF!==null&&DAILY))ls.set('sqx_best_'+k,score);
@@ -1187,7 +1187,7 @@ $('iniEl').oninput=e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-
 $('menub').onclick=askExit;
 function askExit(){if(screen!=='play'||over||demo){leaveRun();return}openModal('mExit');const n=$('exNo');if(GP.show)navFocus(n);else n.focus()}
 $('exYes').onclick=()=>{closeModals();leaveRun()};$('exNo').onclick=()=>closeModals();
-$('drop').onclick=()=>{if(over||classic||screen!=='play'||phase!=='idle'||!settled())return;const b=Math.max(0,Math.ceil(dropT))*10;score+=b;msg=tr('early',b);msgT=1.5;dropRow()};
+
 $('hintb').onclick=()=>{if(over||screen!=='play')return;if(lab){labHint();return}ana=analyse();anaT=.3;idle=99;const b=$('hintb');b.classList.remove('pulse');void b.offsetWidth;b.classList.add('pulse');
  if(ana.s&&ana.s.length){msg=tr('glow');msgT=2.2}else if(ana.q){msg=tr('rotate');msgT=2.6}else{msg=classic?tr('noLeft'):tr('stuck');msgT=2.6}};
 $('hintsw').onclick=()=>{chillHints=!chillHints;hintsOn=chillHints;ls.set('sqx_chillHints',chillHints?'1':'0');idle=0;syncHud();const w=$('hintsw');w.classList.remove('pulse');void w.offsetWidth;w.classList.add('pulse');msg=tr(hintsOn?'hintsOnM':'hintsOffM');msgT=1.4};
