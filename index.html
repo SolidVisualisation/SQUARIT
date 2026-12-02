@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="squarit-build" content="202612021245"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><meta name="squarit-build" content="202612021300"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>[hidden]{display:none!important}html,body{margin:0}</style>
-<meta name="squarit-build" content="202612021245">
+<meta name="squarit-build" content="202612021300">
 <meta name="robots" content="noindex,nofollow">
 <style>html.gated body>*:not(#gate){visibility:hidden!important}#gate{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#241a55,#08081a 70%);font-family:Rajdhani,"Exo 2","Trebuchet MS",sans-serif;color:#fff;padding:16px}
 #gate form{box-sizing:border-box;width:min(360px,100%);padding:26px 22px;border-radius:20px;background:rgba(20,18,48,.95);border:1px solid rgba(255,210,77,.5);box-shadow:0 12px 40px rgba(0,0,0,.6);text-align:center}
@@ -450,7 +450,9 @@ html.nocur,html.nocur *{cursor:none!important}
 <div class="row"><button class="play" id="trBuy" type="button">Buy full version</button><button class="ghost" id="trBack" type="button">Back to menu</button></div>
 </div></div>
 <script>
-const TRIAL=(()=>{let on=!!document.querySelector('meta[name="squarit-edition"][content="demo"]');try{const q=location.hash+location.search;const FL=['race','chill','daily','battle'];if(/[#?&]notrial\b/.test(q)){localStorage.removeItem('sqx_trial_test')}else if(/[#?&]trialcap\b/.test(q)){localStorage.setItem('sqx_trial_test','1');FL.forEach(m=>localStorage.setItem('sqx_tr_'+m,'1'))}else if(/[#?&]trialreset\b/.test(q)){localStorage.setItem('sqx_trial_test','1');FL.forEach(m=>localStorage.removeItem('sqx_tr_'+m))}else if(/[#?&]trial(=1)?\b/.test(q)){localStorage.setItem('sqx_trial_test','1')}if(localStorage.getItem('sqx_trial_test')==='1')on=true;if(localStorage.getItem('sqx_unlocked')==='1')on=false}catch(e){on=on||/[#?&]trial(=1)?\b/.test(location.hash+location.search)}return on})();
+// test switches (V cycles the Daily test games, ?daily=N, #trial...): true in this source / the artifact copy, build_game.py sets it to false for every shipped build
+const DEVSW=false;
+const TRIAL=(()=>{let on=!!document.querySelector('meta[name="squarit-edition"][content="demo"]');try{const q=DEVSW?location.hash+location.search:'';const FL=['race','chill','daily','battle'];if(/[#?&]notrial\b/.test(q)){localStorage.removeItem('sqx_trial_test')}else if(/[#?&]trialcap\b/.test(q)){localStorage.setItem('sqx_trial_test','1');FL.forEach(m=>localStorage.setItem('sqx_tr_'+m,'1'))}else if(/[#?&]trialreset\b/.test(q)){localStorage.setItem('sqx_trial_test','1');FL.forEach(m=>localStorage.removeItem('sqx_tr_'+m))}else if(/[#?&]trial(=1)?\b/.test(q)){localStorage.setItem('sqx_trial_test','1')}if(DEVSW&&localStorage.getItem('sqx_trial_test')==='1')on=true;if(localStorage.getItem('sqx_unlocked')==='1')on=false}catch(e){on=on||(DEVSW&&/[#?&]trial(=1)?\b/.test(location.hash+location.search))}return on})();
 const TR={cap:false,free:false,t:0,done:false,mode:'',CAP:120,LABMAX:5,FREE_AFTER:30};
 const N=8,COMBO_WIN=4,cv=document.getElementById('cv');let ctx=cv.getContext('2d');
 const FF='Rajdhani,"Exo 2","Trebuchet MS",sans-serif';
@@ -1976,7 +1978,7 @@ if($('stOn')){$('stOn').onclick=()=>setStats(true);$('stOff').onclick=()=>setSta
  $('bQuitB').onclick=()=>bQuit();$('bMenuB').onclick=()=>bQuit();bmSync()}
 
 // ---- DAILY VARIANTS: the challenge rotates every day (same for everyone): 0 classic, 1 Hailstorm, 2 Rat Plague, 3 Penguin Jump (order from 29 Nov: Rat, Classic, Hail, Penguin). Secret key V (on the menu) cycles it for testing.
-let DVF=(()=>{try{const v=new URLSearchParams(location.search).get('daily');return v!==null&&/^[0-8]$/.test(v)?+v:null}catch(e){return null}})();const dvDay=()=>{const k=DK();return Math.floor(Date.UTC(+k.slice(1,5),+k.slice(5,7)-1,+k.slice(7,9))/864e5)};
+let DVF=(()=>{try{const v=new URLSearchParams(location.search).get('daily');return DEVSW&&v!==null&&/^[0-8]$/.test(v)?+v:null}catch(e){return null}})();const dvDay=()=>{const k=DK();return Math.floor(Date.UTC(+k.slice(1,5),+k.slice(5,7)-1,+k.slice(7,9))/864e5)};
 const DV_ORDER=[2,4,1,8,3,5,6,7],dvOf=n=>DV_ORDER[((n-20786)%DV_ORDER.length+DV_ORDER.length)%DV_ORDER.length];const DAYV=()=>DVF!==null?DVF:dvOf(dvDay());const dvName=v=>tr('dvN'+v);
 let RR=Math.random,rainT=0,rainN=0,ratT=0,ratTip=false;
 function dvReset(){RR=mulberry(seedOf('rain-'+DK()));rainT=DAYV()==1?6:0;rainN=0;ratT=DAYV()==2?7:0;ratTip=false}
@@ -2075,7 +2077,7 @@ const DICO=['<svg viewBox="0 0 48 48"><rect x="7" y="10" width="34" height="31" 
 {const d0=dailyIntro;window.dailyIntro=function(){dvText();d0()}}
 {const s0=startDaily;window.startDaily=function(){if(DVF===null)ls.set('sqx_dplay',DK());s0();dvReset();msg=tr('dailyGo',dayLabel())+' · '+dvName(DAYV());msgT=3.5}}
 {const p0=postScore;window.postScore=function(v,f,k){if(DVF!==null&&/^d\d{8}$/.test(k||''))return Promise.resolve({ok:false,old:0,test:true});return p0(v,f,k)}}
-addEventListener('keydown',e=>{if(e.code!=='KeyV'||e.repeat||e.ctrlKey||e.metaKey||e.altKey||screen!=='menu')return;const a=document.activeElement;if(a&&(a.tagName==='INPUT'&&a.type!=='range'||a.tagName==='TEXTAREA'))return;if(typeof kCap!=='undefined'&&kCap)return;DVF=(DAYV()+1)%9;try{dailyInfo()}catch(_){}xToast('Daily test: '+dvName(DVF)+' (scores not saved)')});
+addEventListener('keydown',e=>{if(!DEVSW||e.code!=='KeyV'||e.repeat||e.ctrlKey||e.metaKey||e.altKey||screen!=='menu')return;const a=document.activeElement;if(a&&(a.tagName==='INPUT'&&a.type!=='range'||a.tagName==='TEXTAREA'))return;if(typeof kCap!=='undefined'&&kCap)return;DVF=(DAYV()+1)%9;try{dailyInfo()}catch(_){}xToast('Daily test: '+dvName(DVF)+' (scores not saved)')});
 try{dailyInfo()}catch(e){}
 
 // ---- PENGUIN JUMP (daily variant 3): a penguin drops onto the left column and hops right along the tops of the stacks.
