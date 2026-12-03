@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="squarit-build" content="202612031532"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><meta name="squarit-build" content="202612031653"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>[hidden]{display:none!important}html,body{margin:0}</style>
-<meta name="squarit-build" content="202612031532">
+<meta name="squarit-build" content="202612031653">
 <meta name="robots" content="noindex,nofollow">
 <style>html.gated body>*:not(#gate){visibility:hidden!important}#gate{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#241a55,#08081a 70%);font-family:Rajdhani,"Exo 2","Trebuchet MS",sans-serif;color:#fff;padding:16px}
 #gate form{box-sizing:border-box;width:min(360px,100%);padding:26px 22px;border-radius:20px;background:rgba(20,18,48,.95);border:1px solid rgba(255,210,77,.5);box-shadow:0 12px 40px rgba(0,0,0,.6);text-align:center}
@@ -741,7 +741,7 @@ function levelBoard(){const k=kc(),t0=lvl-1,hole=Math.min(.55,t0*.012),minM=Math
  return g}
 const LIFE=5,fly=[];let lvlHogs=0;
 let stoneTip=false;function restart(){stoneTip=false;OVF.on=false;LC.used=false;LC.on=false;LC.check=false;LC.out=0;LC.flash=0;score=0;lvl=1;elapsed=0;build();if(!classic){const n=pickTrack();msg=tr('musTrack',n);msgT=3}else pickChill()}
-function build(){fly.length=0;lvlHogs=0;G=Array.from({length:N},()=>Array(N).fill(null));combo=0;cleared=0;drops=0;endT=0;idle=0;anaT=0;ana={s:[]};msg='';msgT=0;over=false;phase='idle';rot=0;rotAnim=false;dragRot=false;dropT=interval();
+function build(){PQ=null;fly.length=0;lvlHogs=0;G=Array.from({length:N},()=>Array(N).fill(null));combo=0;cleared=0;drops=0;endT=0;idle=0;anaT=0;ana={s:[]};msg='';msgT=0;over=false;phase='idle';rot=0;rotAnim=false;dragRot=false;dropT=interval();
  if(classic){const g=levelBoard();for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(g[r][c]!=null)G[r][c]=mk(c,r,g[r][c],r-9-Math.random()*2);placeHogs()}
  else for(let r=3;r<N;r++)for(let c=0;c<N;c++){const m=mk(c,r,0,r-9-Math.random()*2);G[r][c]=m;pick(m,r,c)}}
 function compact(){for(let c=0;c<N;c++){let w=N-1;for(let r=N-1;r>=0;r--){const m=G[r][c];if(m){G[r][c]=null;G[w][c]=m;w--}}}}
@@ -765,6 +765,7 @@ function update(dt){const k=Math.min(1,dt*24);updParts(dt);updFly(dt);if(msgT>0)
   if(m.y<r-.001){m.vy+=45*dt;m.y=Math.min(r,m.y+m.vy*dt);if(m.y>=r-.001&&m.vy>3){m.sq=Math.min(.9,m.vy/16);m.sqt=0}}else{m.vy=0;m.y+=(r-m.y)*k}if(m.sq){m.sqt+=dt;if(m.sqt>.4)m.sq=0}});
  if(phase==='clear'){let any=false;each(m=>{if(m.d&&m.s>0)any=true});if(!any){each((m,r,c)=>{if(m.d)G[r][c]=null});compact();phase='idle';anaT=0;if(!G.flat().some(Boolean)){if(lab)labWin();else{score+=1000;msg=tr('cleared');msgT=2.5;sfx.clear(4)}if(lab);else if(classic){say(tr('lvlV'));endT=2.2;msg=tr('lvlM');msgT=2.2;pop=tr('lvlC');popT=1.3;hogEnd()}else{say(tr('perfect'));dropRow()}}}}
  if(phase==='fuse'){fuseT-=dt;if(fuseT<=0)finishFuse()}
+ if(PQ){if(clock-PQ.t>.9||over||BT.on||lab)PQ=null;else if(phase==='idle'&&settled()&&!rotAnim&&endT<=0){const q=PQ;PQ=null;swap(q.r,q.c,q.dr,q.dc)}}
  if(rotAnim){rot+=(rotT-rot)*Math.min(1,dt*14);if(Math.abs(rotT-rot)<.012)finishRot()}}
 function tick(dt){if(LC.on)return;if(over||endT>0||phase!=='idle'||!settled())return;if(LC.check){LC.check=false;if(G[0].every(Boolean)){over=true;tone(200,0,.3,'sawtooth',.14);tone(140,.25,.45,'sawtooth',.14);return}}const f=findSq();if(f.n){startFuse(f);return}
  if(combo&&clock-lastClear>COMBO_WIN){combo=0;if(!classic)sfx.lost()}else if(combo&&!classic){tkT-=dt;if(tkT<=0){const rem=Math.max(0,1-(clock-lastClear)/COMBO_WIN);tone(rem<.35?1100:800,0,.05,'square',.045);tkT=.12+.45*rem}}idle+=dt;anaT-=dt;if(anaT<=0){ana=analyse();anaT=.3}
@@ -1094,12 +1095,14 @@ function drawPadHelp(xc,yc,s,isLab){
 // ---- input
 function locRaw(e){const b=cv.getBoundingClientRect();return{x:e.clientX-b.left,y:e.clientY-b.top}}
 function loc(e){const p=locRaw(e);if(BT.on&&BT.table&&BT.ptrIn&&BT.ang&&BT.ang[BT.ptrI])return bToLocal(BT.ptrI,p.x,p.y);return p}
-cv.addEventListener('pointerdown',e=>{if((screen!=='play'&&!(screen==='battle'&&BT.touch&&BT.st==='play'&&!BT.paused))||over||(!LC.on&&(!settled()||phase!=='idle'))||endT>0)return;cv.setPointerCapture(e.pointerId);const p=loc(e),bx=Math.floor((p.x-cx)/cs+N/2),by=Math.floor((p.y-cy)/cs+N/2);
- if(bx>=0&&by>=0&&bx<N&&by<N&&G[by][bx]){const me=ptr={mode:'swap',r:by,c:bx,sx:p.x,sy:p.y,px:p.x,py:p.y},bi=(BT.on&&BT.ptrIn)?BT.li:-1;setTimeout(()=>{if(bi>=0){if(!BT.on||!BT.P[bi])return;bLoad(bi);try{lpRot(me)}finally{bSave(bi)}}else lpRot(me)},330)}
+// A drag may start while the clear / fall animation is still playing (combo banners must never block the player). The swap itself is queued and fires the moment the board has settled.
+let PQ=null;
+cv.addEventListener('pointerdown',e=>{if((screen!=='play'&&!(screen==='battle'&&BT.touch&&BT.st==='play'&&!BT.paused))||over||endT>0)return;const p=loc(e),bx=Math.floor((p.x-cx)/cs+N/2),by=Math.floor((p.y-cy)/cs+N/2),hit=bx>=0&&by>=0&&bx<N&&by<N&&G[by][bx],busy=!LC.on&&(!settled()||phase!=='idle');if(busy&&(!hit||BT.on||lab||screen!=='play'))return;cv.setPointerCapture(e.pointerId);
+ if(hit){const me=ptr={mode:'swap',r:by,c:bx,sx:p.x,sy:p.y,px:p.x,py:p.y},bi=(BT.on&&BT.ptrIn)?BT.li:-1;setTimeout(()=>{if(bi>=0){if(!BT.on||!BT.P[bi])return;bLoad(bi);try{lpRot(me)}finally{bSave(bi)}}else lpRot(me)},330)}
  else{if(LC.on)return;const a=Math.atan2(p.y-cy,p.x-cx);ptr={mode:'rot',last:a,acc:0};dragRot=true}});
-function lpRot(me){{if(LC.on||ptr!==me||Math.hypot(me.px-me.sx,me.py-me.sy)>cs*.25)return;const g=G[me.r]&&G[me.r][me.c];if(g)g.sh=.25;ptr={mode:'rot',last:Math.atan2(me.py-cy,me.px-cx),acc:0,hold:1};dragRot=true;tone(520,0,.08,'triangle',.06);tone(780,.06,.1,'triangle',.05);try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}}}
+function lpRot(me){{if(LC.on||ptr!==me||phase!=='idle'||!settled()||Math.hypot(me.px-me.sx,me.py-me.sy)>cs*.25)return;const g=G[me.r]&&G[me.r][me.c];if(g)g.sh=.25;ptr={mode:'rot',last:Math.atan2(me.py-cy,me.px-cx),acc:0,hold:1};dragRot=true;tone(520,0,.08,'triangle',.06);tone(780,.06,.1,'triangle',.05);try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}}}
 cv.addEventListener('pointermove',e=>{if(!ptr)return;const p=loc(e);
- if(ptr.mode==='swap'){ptr.px=p.x;ptr.py=p.y;const dx=(p.x-ptr.sx)/cs,dy=(p.y-ptr.sy)/cs;if(Math.hypot(dx,dy)>.4){const k=(Math.round(Math.atan2(dy,dx)/(Math.PI/4))+8)%8,[dc,dr]=[[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]][k];if(lab&&LABM==='p'){ptr.pv=[dr,dc]}else{swap(ptr.r,ptr.c,dr,dc);ptr=null}}else if(lab&&LABM==='p')ptr.pv=null}
+ if(ptr.mode==='swap'){ptr.px=p.x;ptr.py=p.y;const dx=(p.x-ptr.sx)/cs,dy=(p.y-ptr.sy)/cs;if(Math.hypot(dx,dy)>.4){const k=(Math.round(Math.atan2(dy,dx)/(Math.PI/4))+8)%8,[dc,dr]=[[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]][k];if(lab&&LABM==='p'){ptr.pv=[dr,dc]}else{if(!LC.on&&!BT.on&&!lab&&(phase!=='idle'||!settled()))PQ={r:ptr.r,c:ptr.c,dr,dc,t:clock};else swap(ptr.r,ptr.c,dr,dc);ptr=null}}else if(lab&&LABM==='p')ptr.pv=null}
  else{const a=Math.atan2(p.y-cy,p.x-cx);let d=a-ptr.last;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;ptr.acc+=d;ptr.last=a;rot=ptr.acc}});
 function up(){if(ptr&&ptr.mode==='swap'&&ptr.pv&&lab){const m=ptr;ptr=null;swap(m.r,m.c,m.pv[0],m.pv[1]);return}if(ptr&&ptr.mode==='rot'){let q=Math.round(rot/(Math.PI/2));if(q===0&&Math.abs(rot)>.45)q=Math.sign(rot);if(lab&&labDone)q=0;rotQ=q;rotT=q*Math.PI/2;if(lab&&q%4)labCommit(cg());rotAnim=true;dragRot=false;if(q)sfx.rot()}ptr=null}
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',()=>{if(ptr&&ptr.mode==='swap')ptr.pv=null;up()});
