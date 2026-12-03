@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="squarit-build" content="202612031731"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><meta name="squarit-build" content="202612031745"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>[hidden]{display:none!important}html,body{margin:0}</style>
-<meta name="squarit-build" content="202612031731">
+<meta name="squarit-build" content="202612031745">
 <meta name="robots" content="noindex,nofollow">
 <style>html.gated body>*:not(#gate){visibility:hidden!important}#gate{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#241a55,#08081a 70%);font-family:Rajdhani,"Exo 2","Trebuchet MS",sans-serif;color:#fff;padding:16px}
 #gate form{box-sizing:border-box;width:min(360px,100%);padding:26px 22px;border-radius:20px;background:rgba(20,18,48,.95);border:1px solid rgba(255,210,77,.5);box-shadow:0 12px 40px rgba(0,0,0,.6);text-align:center}
@@ -637,7 +637,14 @@ function tkc2(t,st,bar,sd){const[r,q]=CC2[bar>>1],on=(bar&1)==0&&st==0;
  if(st==8&&(bar&1)&&bar%4==1)swell(t,sd*8,.016);
  if(st%4==0&&Math.random()<.78){const m=r+24+q[ARP2[((st>>2)+((bar&1)<<2))&7]]+(st==12&&Math.random()<.3?12:0);fo(t,hz(m),sd*5,'triangle',.02,1900,.03,4,.65,3,.6,4.5)}
  if(st==14&&Math.random()<.3)bell(t,r+36+q[Math.floor(Math.random()*q.length)],4.2,.02,.8,1.0)}
-const CHT=[{n:'Haze',b:56,f:tkc},{n:'Drift',b:50,f:tkc2}];let chillTrack=0,mTrkC=-1;
+// CHILL 3 "Tide": brighter major colours (Dmaj9 / Bm9 / Gmaj7#11 / A6/9), softer sine pads, a rolling low pulse and glassy high plucks; clearly different from Haze and Drift
+const CC3=[[38,[0,4,7,11,14]],[35,[0,3,7,10,14]],[43,[0,4,7,11,18]],[45,[0,4,7,9,14]]],ARP3=[0,1,2,4,2,1,3,2];
+function tkc3(t,st,bar,sd){const[r,q]=CC3[(bar>>2)&3],on=(bar&3)==0&&st==0;
+ if(on){[r+12+q[0],r+12+q[2],r+24+q[1],r+24+q[3],r+24+q[4]].forEach((m,i)=>{fo(t,hz(m),sd*60,'sine',.016,2400,2.2,5,.2,6,.9,.2+.05*i);fo(t,hz(m+12),sd*60,'triangle',.004,2600,2.6,5,0,0,.7)});nt(hz(r),t,sd*58,'sine',.15);nt(hz(r+7),t,sd*56,'sine',.04)}
+ if(st%8==0)nt(hz(r),t,sd*7,'sine',.07);
+ if(st%2==0&&Math.random()<.5){const m=r+24+q[ARP3[((st>>1)+((bar&1)<<2))&7]];fo(t,hz(m),sd*4,'triangle',.02,2600,.02,4,.75,3,.6,5.5)}
+ if(st===6&&(bar&3)===3&&Math.random()<.5)bell(t,r+36+q[Math.floor(Math.random()*q.length)],4,.025,.8,1)}
+const CHT=[{n:'Haze',b:56,f:tkc},{n:'Drift',b:50,f:tkc2},{n:'Tide',b:44,f:tkc3}];let chillTrack=0,mTrkC=-1;
 function pickChill(){chillTrack=mTrkC<0?Math.floor(Math.random()*CHT.length):(chillTrack+1)%CHT.length;mStep=0;mP=0}
 // 6. DECRYPTION: JM's theme (after his "Decryption Protocol"): D power riff, Gm-Bb-C-D climb, bright G-major chorus hook
 const RD=[38,38,46,48,43,46,48,38,43,38,48,43,43,38,48,38],QD=[MN,MN,MJ,MJ,MN,MJ,MJ,MJ,MJ,MJ,MJ,MJ,MJ,MJ,MJ,MJ],
