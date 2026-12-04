@@ -6,6 +6,19 @@
 
 begin;
 
+-- 0. LAB boards table (created here if labboards.sql was never run), already in the new format
+create table if not exists public.lab_scores (
+  mode     text    not null check (mode in ('lp','lf')),
+  initials text    not null,
+  stars    integer not null check (stars between 0 and 300),
+  moves    integer not null check (moves between 0 and 10000),
+  solved   integer not null check (solved between 1 and 100),
+  at       timestamptz not null default now(),
+  pid      text,
+  primary key (mode, initials)
+);
+alter table public.lab_scores enable row level security;
+
 -- 1. wipe all scores everywhere
 delete from public.scores;
 delete from public.lab_scores;
@@ -124,6 +137,40 @@ begin
   end if;
   update public.lab_scores set initials = p_initials where mode = p_mode and pid = p_pid;
   return 0;
+end $$;
+
+-- 7. LAB: both boards in one request, and banning a device also removes its LAB entries
+create or replace function public.squarit_labboards()
+returns json language sql stable security definer set search_path = public as $$
+  select json_build_object(
+    'lp', coalesce((select json_agg(json_build_object('initials', initials, 'stars', stars, 'moves', moves, 'solved', solved) order by stars desc, moves asc, at asc)
+                    from (select * from public.lab_scores where mode = 'lp' order by stars desc, moves asc, at asc limit 50) a), '[]'::json),
+    'lf', coalesce((select json_agg(json_build_object('initials', initials, 'stars', stars, 'moves', moves, 'solved', solved) order by stars desc, moves asc, at asc)
+                    from (select * from public.lab_scores where mode = 'lf' order by stars desc, moves asc, at asc limit 50) b), '[]'::json))
+$$;
+revoke all on function public.squarit_labboards() from public;
+grant execute on function public.squarit_labboards() to anon, authenticated;
+revoke all on function public.submit_lab(text, text, integer, integer, integer, text) from public;
+grant execute on function public.submit_lab(text, text, integer, integer, integer, text) to anon, authenticated;
+
+create or replace function public.squarit_ban(p_key text, p_pid text, p_ban boolean default true)
+returns integer language plpgsql security definer set search_path = public as $$
+declare n integer := 0; m integer := 0;
+begin
+  if encode(sha256(convert_to(coalesce(p_key,''),'UTF8')),'hex') <> 'a1076454663dd3992293403d1b581274409aa1511037715af140d1c2e3cebcc9' then
+    raise exception 'wrong passphrase';
+  end if;
+  if p_ban then
+    insert into public.banned(pid, note) values (p_pid, 'banned from stats page') on conflict (pid) do nothing;
+    delete from public.scores where pid = p_pid;
+    get diagnostics n = row_count;
+    delete from public.lab_scores where pid = p_pid;
+    get diagnostics m = row_count;
+    n := n + m;
+  else
+    delete from public.banned where pid = p_pid;
+  end if;
+  return n;
 end $$;
 
 commit;
