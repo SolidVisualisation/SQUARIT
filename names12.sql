@@ -1,12 +1,51 @@
 -- SQUARIT: player names up to 12 characters + one board row per player (device), and a full reset of all scores.
 -- Run ONCE in Supabase: SQL Editor -> New query -> paste everything -> Run.
+-- Self-contained: creates any missing table or function (score log, bans, LAB boards), so it works whatever ran before.
 -- After this: every board (RACE, Daily, LAB) and the submission log are empty; bans and play statistics are kept.
 -- Names: 2-12 characters, A-Z, 0-9, _ and - (the game makes them upper case). The column is still called "initials".
 -- Each device (player id) has its own row per board, so two players called "MAX" both keep their score.
 
 begin;
 
--- 0. LAB boards table (created here if labboards.sql was never run), already in the new format
+-- 0. make sure every table exists
+create table if not exists public.scores (
+  mode     text    not null,
+  initials text    not null,
+  score    integer not null check (score > 0 and score < 10000000),
+  at       timestamptz not null default now()
+);
+alter table public.scores add column if not exists pid text;
+alter table public.scores add column if not exists trace jsonb;
+alter table public.scores enable row level security;
+grant usage on schema public to anon, authenticated;
+grant select on public.scores to anon, authenticated;
+drop policy if exists "anyone can read scores" on public.scores;
+create policy "anyone can read scores" on public.scores for select to anon, authenticated using (true);
+alter table public.scores drop constraint if exists scores_mode_check;
+alter table public.scores add constraint scores_mode_check check (mode in ('hint','free') or mode ~ '^d[0-9]{8}$');
+
+create table if not exists public.score_log (
+  id       bigint generated always as identity primary key,
+  at       timestamptz not null default now(),
+  pid      text,
+  mode     text,
+  initials text,
+  score    integer,
+  dur      integer,
+  drops    integer,
+  ok       boolean not null,
+  reason   text
+);
+create index if not exists score_log_pid_at on public.score_log(pid, at);
+alter table public.score_log enable row level security;
+
+create table if not exists public.banned (
+  pid  text primary key,
+  at   timestamptz not null default now(),
+  note text
+);
+alter table public.banned enable row level security;
+
 create table if not exists public.lab_scores (
   mode     text    not null check (mode in ('lp','lf')),
   initials text    not null,
@@ -14,8 +53,7 @@ create table if not exists public.lab_scores (
   moves    integer not null check (moves between 0 and 10000),
   solved   integer not null check (solved between 1 and 100),
   at       timestamptz not null default now(),
-  pid      text,
-  primary key (mode, initials)
+  pid      text
 );
 alter table public.lab_scores enable row level security;
 
@@ -172,6 +210,51 @@ begin
   end if;
   return n;
 end $$;
+
+-- 8. grants + the other functions the game and the stats page use
+revoke all on function public.submit_score2(text, text, integer, integer, integer, text) from public;
+grant execute on function public.submit_score2(text, text, integer, integer, integer, text) to anon, authenticated;
+revoke all on function public.submit_score3(text, text, integer, integer, integer, text, jsonb) from public;
+grant execute on function public.submit_score3(text, text, integer, integer, integer, text, jsonb) to anon, authenticated;
+revoke all on function public.squarit_ban(text, text, boolean) from public;
+grant execute on function public.squarit_ban(text, text, boolean) to anon, authenticated;
+
+create or replace function public.squarit_boards(p_keys text[])
+returns json language sql stable security definer set search_path = public as $$
+  select coalesce(json_object_agg(k, coalesce(b.rows, '[]'::json)), '{}'::json)
+  from (select distinct k from unnest(p_keys[1:10]) k where k ~ '^(hint|free|d[0-9]{8})$') keys
+  left join lateral (
+    select json_agg(json_build_object('initials', s.initials, 'score', s.score) order by s.score desc) rows
+    from (select initials, score from public.scores where mode = keys.k order by score desc limit 50) s
+  ) b on true
+$$;
+revoke all on function public.squarit_boards(text[]) from public;
+grant execute on function public.squarit_boards(text[]) to anon, authenticated;
+
+create or replace function public.submit_score(p_mode text, p_initials text, p_score integer)
+returns integer language plpgsql security definer set search_path = public as $$
+begin
+  raise exception 'please update the game';
+end $$;
+
+create or replace function public.squarit_subs(p_key text)
+returns json language plpgsql security definer set search_path = public as $$
+declare res json;
+begin
+  if encode(sha256(convert_to(coalesce(p_key,''),'UTF8')),'hex') <> 'a1076454663dd3992293403d1b581274409aa1511037715af140d1c2e3cebcc9' then
+    raise exception 'wrong passphrase';
+  end if;
+  select json_build_object(
+    'subs', (select coalesce(json_agg(s), '[]'::json) from (
+        select l.at, l.pid, l.mode, l.initials, l.score, l.dur, l.drops, l.ok, l.reason, (b.pid is not null) banned
+        from public.score_log l left join public.banned b on b.pid = l.pid order by l.at desc limit 60) s),
+    'banned', (select coalesce(json_agg(b order by b.at desc), '[]'::json) from public.banned b),
+    'rejected_7d', (select count(*) from public.score_log where not ok and at > now() - interval '7 days')
+  ) into res;
+  return res;
+end $$;
+revoke all on function public.squarit_subs(text) from public;
+grant execute on function public.squarit_subs(text) to anon, authenticated;
 
 commit;
 
