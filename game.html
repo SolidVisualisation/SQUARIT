@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="squarit-build" content="202612041551"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><meta name="squarit-build" content="202612042141"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>[hidden]{display:none!important}html,body{margin:0}</style>
-<meta name="squarit-build" content="202612041551">
+<meta name="squarit-build" content="202612042141">
 <meta name="robots" content="noindex,nofollow">
 <style>html.gated body>*:not(#gate){visibility:hidden!important}#gate{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#241a55,#08081a 70%);font-family:Rajdhani,"Exo 2","Trebuchet MS",sans-serif;color:#fff;padding:16px}
 #gate form{box-sizing:border-box;width:min(360px,100%);padding:26px 22px;border-radius:20px;background:rgba(20,18,48,.95);border:1px solid rgba(255,210,77,.5);box-shadow:0 12px 40px rgba(0,0,0,.6);text-align:center}
@@ -1133,7 +1133,7 @@ let sbLast=0,sbOne=true;
 async function sbLoad(){const myIni=cleanIni(ls.get('sqx_ini',''));sbLast=Date.now();const keys=['hint','free',DK()];let all=null;
  // one request for all boards (falls back to one request per board until boards.sql has been run)
  if(sbOne){const r=await fetch(SB.url+'/rest/v1/rpc/squarit_boards',{method:'POST',headers:sbH(),body:JSON.stringify({p_keys:keys}),cache:'no-store'});if(r.ok)all=await r.json();else if(r.status===404)sbOne=false;else throw new Error('sb '+r.status)}
- for(const k of keys){let rows;if(all)rows=all[k]||[];else{const r=await fetch(SB.url+'/rest/v1/scores?select=initials,score&mode=eq.'+k+'&order=score.desc&limit=50',{headers:sbH(),cache:'no-store'});if(!r.ok)throw new Error('sb '+r.status);rows=await r.json()}boards[k]=rows.map(x=>({id:String(x.initials)===myIni?'me':'x',initials:String(x.initials).slice(0,3),score:Number(x.score)||0}));const m=boards[k].find(x=>x.id==='me');mine[k]=m?m.score:null}
+ for(const k of keys){let rows;if(all)rows=all[k]||[];else{const r=await fetch(SB.url+'/rest/v1/scores?select=initials,score&mode=eq.'+k+'&order=score.desc&limit=50',{headers:sbH(),cache:'no-store'});if(!r.ok)throw new Error('sb '+r.status);rows=await r.json()}boards[k]=rows.map(x=>({id:String(x.initials)===myIni?'me':'x',initials:String(x.initials).slice(0,12),score:Number(x.score)||0}));const m=boards[k].find(x=>x.id==='me');mine[k]=m?m.score:null}
  dbState='ready';refreshBoards()}
 async function sbInit(){SBON=true;UID='me';setTimeout(()=>{if(dbState==='loading'){dbState='slow';refreshBoards()}},10000);
  const go=()=>sbLoad().catch(()=>{if(dbState!=='ready'){dbState='slow';refreshBoards()}});await go();
@@ -1155,7 +1155,7 @@ async function initDb(){
  if(!DBH||!UID){if(SB.url&&SB.key){sbInit();return}dbState='off';refreshBoards();return}
  setTimeout(()=>{if(dbState==='loading'){dbState='slow';refreshBoards()}},10000);
  for(const k of ['hint','free',DK()]){if(!PATH[k])PATH[k]=k;
-  DBH.collection(PATH[k]).orderBy('score','desc').limit(50).onSnapshot(s=>{boards[k]=s.docs.flatMap(d=>{const v=d.data()||{};if(v.entries&&typeof v.entries==='object')return Object.entries(v.entries).map(([i,e])=>({id:d.id,initials:String(i).slice(0,3),score:Number(e&&e.score)||0}));return[{id:d.id,initials:String(v.initials||'---').slice(0,3),score:Number(v.score)||0}]}).sort((a,b)=>b.score-a.score);dbState='ready';refreshBoards()},()=>{dbState='off';refreshBoards()});
+  DBH.collection(PATH[k]).orderBy('score','desc').limit(50).onSnapshot(s=>{boards[k]=s.docs.flatMap(d=>{const v=d.data()||{};if(v.entries&&typeof v.entries==='object')return Object.entries(v.entries).map(([i,e])=>({id:d.id,initials:String(i).slice(0,12),score:Number(e&&e.score)||0}));return[{id:d.id,initials:String(v.initials||'---').slice(0,12),score:Number(v.score)||0}]}).sort((a,b)=>b.score-a.score);dbState='ready';refreshBoards()},()=>{dbState='off';refreshBoards()});
   DBH.collection(PATH[k]).doc(UID).onSnapshot(s=>{mine[k]=s.exists?(Number((s.data()||{}).score)||0):null;refreshBoards()},()=>{});
  }}
 const TROPHY='<svg class="tro" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v4a5 5 0 0 1-10 0z" fill="#ffd24d" stroke="#8a5a00" stroke-width="1.2"/><path d="M7 5H4a3 3 0 0 0 3 4M17 5h3a3 3 0 0 1-3 4" fill="none" stroke="#ffd24d" stroke-width="1.8"/><path d="M10.5 12h3l.5 4h-4z" fill="#f0b419"/><rect x="7.5" y="16" width="9" height="3.2" rx="1" fill="#f0b419" stroke="#8a5a00" stroke-width="1"/><path d="M9 4.5v2.5" stroke="#fff6c8" stroke-width="1.3" stroke-linecap="round"/></svg>';
@@ -1191,8 +1191,8 @@ const keyDate=k=>new Date(Date.UTC(+k.slice(1,5),+k.slice(5,7)-1,+k.slice(7,9)))
 const dayLabelK=k=>{try{return keyDate(k).toLocaleDateString(tr('sp'),{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'})}catch(e){return k.slice(1)}};
 const dvOfKey=k=>k<'d20261129'?0:dvOf(Math.floor(keyDate(k).getTime()/864e5));
 async function loadDay(k){if(dayLoad[k]==='loading'||dayLoad[k]==='ok')return;dayLoad[k]='loading';const myIni=cleanIni(ls.get('sqx_ini',''));
- try{if(SBON){const r=await fetch(SB.url+'/rest/v1/scores?select=initials,score&mode=eq.'+k+'&order=score.desc&limit=50',{headers:sbH(),cache:'no-store'});if(!r.ok)throw 0;const rows=await r.json();boards[k]=rows.map(x=>({id:String(x.initials)===myIni?'me':'x',initials:String(x.initials).slice(0,3),score:Number(x.score)||0}))}
-  else if(DBH){const q=await DBH.collection(PATH[k]||k).orderBy('score','desc').limit(50).get();boards[k]=q.docs.flatMap(d=>{const v=d.data()||{};if(v.entries&&typeof v.entries==='object')return Object.entries(v.entries).map(([i,e])=>({id:d.id,initials:String(i).slice(0,3),score:Number(e&&e.score)||0}));return[{id:d.id,initials:String(v.initials||'---').slice(0,3),score:Number(v.score)||0}]}).sort((a,b)=>b.score-a.score)}
+ try{if(SBON){const r=await fetch(SB.url+'/rest/v1/scores?select=initials,score&mode=eq.'+k+'&order=score.desc&limit=50',{headers:sbH(),cache:'no-store'});if(!r.ok)throw 0;const rows=await r.json();boards[k]=rows.map(x=>({id:String(x.initials)===myIni?'me':'x',initials:String(x.initials).slice(0,12),score:Number(x.score)||0}))}
+  else if(DBH){const q=await DBH.collection(PATH[k]||k).orderBy('score','desc').limit(50).get();boards[k]=q.docs.flatMap(d=>{const v=d.data()||{};if(v.entries&&typeof v.entries==='object')return Object.entries(v.entries).map(([i,e])=>({id:d.id,initials:String(i).slice(0,12),score:Number(e&&e.score)||0}));return[{id:d.id,initials:String(v.initials||'---').slice(0,12),score:Number(v.score)||0}]}).sort((a,b)=>b.score-a.score)}
   else boards[k]=[];dayLoad[k]='ok'}catch(e){dayLoad[k]='err'}if(!$('mScores').hidden)renderScores()}
 function renderScores(){const kd=sbKeyAt(sbOff),today=sbOff===0;
  $('sbDailyH').textContent=(today?tr('dailyH'):tr('dailyT'))+' · '+dayLabelK(kd);
@@ -2242,7 +2242,7 @@ function pgDraw(dt){const p=PG.p;
 // ---- DAILY RACE: live rank on today's board + race the leader's "ghost" (their score at the same moment of their best run)
 let DT=[],GH=null,drT=0;
 function dtReset(){DT=[];drT=0;const a=$('dRank'),b=$('dGhost');if(a)a.hidden=true;if(b)b.hidden=true}
-let GHk='',GHt=0;async function ghostLoad(){if(!SBON)return;if(GHk===DK()&&Date.now()-GHt<120000)return;GH=null;GHk=DK();GHt=Date.now();try{const r=await fetch(SB.url+'/rest/v1/scores?select=initials,score,trace&mode=eq.'+DK()+'&trace=not.is.null&order=score.desc&limit=1',{headers:sbH(),cache:'no-store'});if(!r.ok)return;const x=(await r.json())[0];if(x&&Array.isArray(x.trace)&&x.trace.length)GH={ini:String(x.initials).slice(0,3),score:Number(x.score)||0,tr:x.trace.map(Number)}}catch(e){}}
+let GHk='',GHt=0;async function ghostLoad(){if(!SBON)return;if(GHk===DK()&&Date.now()-GHt<120000)return;GH=null;GHk=DK();GHt=Date.now();try{const r=await fetch(SB.url+'/rest/v1/scores?select=initials,score,trace&mode=eq.'+DK()+'&trace=not.is.null&order=score.desc&limit=1',{headers:sbH(),cache:'no-store'});if(!r.ok)return;const x=(await r.json())[0];if(x&&Array.isArray(x.trace)&&x.trace.length)GH={ini:String(x.initials).slice(0,12),score:Number(x.score)||0,tr:x.trace.map(Number)}}catch(e){}}
 const ghostAt=t=>{if(!GH)return 0;const a=GH.tr,f=t/10,i=Math.floor(f);if(i>=a.length-1)return a[a.length-1];const lo=i<1?0:a[i-1],hi=a[i];return Math.round(lo+(hi-lo)*(f-i))};
 function raceTick(dt){if(!DAILY||screen!=='play'||over||classic)return;while(elapsed>=(DT.length+1)*10&&DT.length<499)DT.push(score);
  drT-=dt;if(drT>0)return;drT=.25;
