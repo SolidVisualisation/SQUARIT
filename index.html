@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="squarit-build" content="202612052142"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><meta name="squarit-build" content="202612052322"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>[hidden]{display:none!important}html,body{margin:0}</style>
-<meta name="squarit-build" content="202612052142">
+<meta name="squarit-build" content="202612052322">
 <meta name="robots" content="noindex,nofollow">
 <style>html.gated body>*:not(#gate){visibility:hidden!important}#gate{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#241a55,#08081a 70%);font-family:Rajdhani,"Exo 2","Trebuchet MS",sans-serif;color:#fff;padding:16px}
 #gate form{box-sizing:border-box;width:min(360px,100%);padding:26px 22px;border-radius:20px;background:rgba(20,18,48,.95);border:1px solid rgba(255,210,77,.5);box-shadow:0 12px 40px rgba(0,0,0,.6);text-align:center}
@@ -1115,10 +1115,11 @@ cv.addEventListener('pointerdown',e=>{if((screen!=='play'&&!(screen==='battle'&&
  else{if(LC.on)return;const a=Math.atan2(p.y-cy,p.x-cx);ptr={mode:'rot',last:a,acc:0};dragRot=true}});
 // slow motion (Perfection / big combo) is thinking time: swaps are allowed straight away, as long as no clearing gem is next to the swap
 function slowOpen(){return((PF.t>=0)||(typeof JZ!=='undefined'&&JZ.on))&&!RM&&slowK()<.95}
+function calmSwap(r,c,dr,dc){if(rotAnim||dragRot)return false;const c2=c+dc,lo=Math.max(0,Math.min(c,c2)-1),hi=Math.min(N-1,Math.max(c,c2)+1);for(let cc=lo;cc<=hi;cc++)for(let rr=0;rr<N;rr++){const m=G[rr][cc];if(m&&(m.d||m.fc||Math.abs(m.x-cc)>.03||Math.abs(m.y-rr)>.03))return false}return true}
 function nearClean(r,c,dr,dc){for(const[y,x]of[[r,c],[r+dr,c+dc]])for(let i=y-1;i<=y+1;i++)for(let j=x-1;j<=x+1;j++){const m=G[i]&&G[i][j];if(m&&m.d)return false}return true}
 function lpRot(me){{if(LC.on||ptr!==me||phase!=='idle'||!settled()||Math.hypot(me.px-me.sx,me.py-me.sy)>cs*.25)return;const g=G[me.r]&&G[me.r][me.c];if(g)g.sh=.25;ptr={mode:'rot',last:Math.atan2(me.py-cy,me.px-cx),acc:0,hold:1};dragRot=true;tone(520,0,.08,'triangle',.06);tone(780,.06,.1,'triangle',.05);try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}}}
 cv.addEventListener('pointermove',e=>{if(!ptr)return;const p=loc(e);
- if(ptr.mode==='swap'){ptr.px=p.x;ptr.py=p.y;const dx=(p.x-ptr.sx)/cs,dy=(p.y-ptr.sy)/cs;if(Math.hypot(dx,dy)>.4){const k=(Math.round(Math.atan2(dy,dx)/(Math.PI/4))+8)%8,[dc,dr]=[[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]][k];if(lab&&LABM==='p'){ptr.pv=[dr,dc]}else{if(!LC.on&&!BT.on&&!lab&&(phase!=='idle'||!settled())){if(slowOpen()&&nearClean(ptr.r,ptr.c,dr,dc))swap(ptr.r,ptr.c,dr,dc);else PQ={r:ptr.r,c:ptr.c,dr,dc,t:clock}}else swap(ptr.r,ptr.c,dr,dc);ptr=null}}else if(lab&&LABM==='p')ptr.pv=null}
+ if(ptr.mode==='swap'){ptr.px=p.x;ptr.py=p.y;const dx=(p.x-ptr.sx)/cs,dy=(p.y-ptr.sy)/cs;if(Math.hypot(dx,dy)>.4){const k=(Math.round(Math.atan2(dy,dx)/(Math.PI/4))+8)%8,[dc,dr]=[[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]][k];if(lab&&LABM==='p'){ptr.pv=[dr,dc]}else{if(!LC.on&&!BT.on&&!lab&&(phase!=='idle'||!settled())){if(calmSwap(ptr.r,ptr.c,dr,dc))swap(ptr.r,ptr.c,dr,dc);else PQ={r:ptr.r,c:ptr.c,dr,dc,t:clock}}else swap(ptr.r,ptr.c,dr,dc);ptr=null}}else if(lab&&LABM==='p')ptr.pv=null}
  else{const a=Math.atan2(p.y-cy,p.x-cx);let d=a-ptr.last;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;ptr.acc+=d;ptr.last=a;rot=ptr.acc}});
 function up(){if(ptr&&ptr.mode==='swap'&&ptr.pv&&lab){const m=ptr;ptr=null;swap(m.r,m.c,m.pv[0],m.pv[1]);return}if(ptr&&ptr.mode==='rot'){let q=Math.round(rot/(Math.PI/2));if(q===0&&Math.abs(rot)>.45)q=Math.sign(rot);if(lab&&labDone)q=0;rotQ=q;rotT=q*Math.PI/2;if(lab&&q%4)labCommit(cg());rotAnim=true;dragRot=false;if(q)sfx.rot()}ptr=null}
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',()=>{if(ptr&&ptr.mode==='swap')ptr.pv=null;up()});
@@ -1881,7 +1882,7 @@ function padTick(dt){const s=gpRead();if(!s){GP.b=[];GP.dir=null;return}const pr
  const rq=(ed(4)||ed(6))?-1:(ed(5)||ed(7))?1:0;if(rq&&gpCan()&&!LC.on&&!(lab&&labDone)){if(GP.gr){GP.cr=GP.gr.r;GP.cc=GP.gr.c;GP.gr=null}rotQ=rq;rotT=rq*Math.PI/2;if(lab)labCommit(cg());rotAnim=true;sfx.rot()}
  if(ed(0)){const m=G[GP.cr]&&G[GP.cr][GP.cc];GP.gr=m?{r:GP.cr,c:GP.cc}:null}
  if(fire){const g=GP.gr;if(g){GP.cr=Math.max(0,g.r-1,Math.min(N-1,g.r+1,GP.cr+fire[0]));GP.cc=Math.max(0,g.c-1,Math.min(N-1,g.c+1,GP.cc+fire[1]))}else{GP.cr=(GP.cr+fire[0]+N)%N;GP.cc=(GP.cc+fire[1]+N)%N}}  // free cursor wraps around the board edges
- if(rel(0)&&GP.gr){const o=GP.gr;GP.gr=null;const dr=GP.cr-o.r,dc=GP.cc-o.c;if(dr||dc){const m=G[o.r][o.c],t=G[GP.cr][GP.cc];if(!gpCan()||!m||!t){if(m)m.sh=.3;sfx.nope();GP.cr=o.r;GP.cc=o.c}else{swap(o.r,o.c,dr,dc);if(G[GP.cr][GP.cc]!==m){GP.cr=o.r;GP.cc=o.c}}}}}
+ if(rel(0)&&GP.gr){const o=GP.gr;GP.gr=null;const dr=GP.cr-o.r,dc=GP.cc-o.c;if(dr||dc){const m=G[o.r][o.c],t=G[GP.cr][GP.cc];if(!(gpCan()||(!LC.on&&!BT.on&&!lab&&screen==='play'&&!over&&!(endT>0)&&calmSwap(o.r,o.c,dr,dc)))||!m||!t){if(m)m.sh=.3;sfx.nope();GP.cr=o.r;GP.cc=o.c}else{swap(o.r,o.c,dr,dc);if(G[GP.cr][GP.cc]!==m){GP.cr=o.r;GP.cc=o.c}}}}}
 function padDraw(){if(!GP.show||screen!=='play'||demo||over)return;const col='#ffd24d';ctx.setTransform(dpr,0,0,dpr,0,0);ctx.save();ctx.translate(cx,cy);ctx.rotate(rot);ctx.translate(-bw/2,-bw/2);
  ctx.lineWidth=Math.max(3,cs*.08);ctx.strokeStyle=col;ctx.shadowColor=col;ctx.shadowBlur=GP.gr?18:8;ctx.globalAlpha=GP.gr?1:.6+.4*Math.sin(clock*7);rr(GP.cc*cs+2,GP.cr*cs+2,cs-4,cs-4,cs*.22);ctx.stroke();
  const g=GP.gr;if(g){const ox=(g.c+.5)*cs,oy=(g.r+.5)*cs;ctx.shadowBlur=0;ctx.fillStyle=col;ctx.globalAlpha=.25;rr(g.c*cs+2,g.r*cs+2,cs-4,cs-4,cs*.22);ctx.fill();ctx.globalAlpha=.5;for(const[dr,dc]of Object.values(DIRK)){ctx.beginPath();ctx.arc(ox+dc*.62*cs,oy+dr*.62*cs,cs*.06,0,6.3);ctx.fill()}
@@ -1922,7 +1923,7 @@ function lcEnd(){LC.on=false;LC.out=.45;msgT=0;each((m,r,c)=>{m.x=c;m.y=r;m.vy=0
 function lcTick(dt){if(HS>0)HS=Math.max(0,HS-dt);if(LC.flash>0)LC.flash=Math.max(0,LC.flash-dt*2.2);if(LC.out>0)LC.out=Math.max(0,LC.out-dt);if(!LC.on)return;if(screen!=='play'||over){LC.on=false;return}if(!mExitEl.hidden)return;
  LC.t+=dt;LC.beat-=dt;if(LC.beat<=0){const left=LC.dur-LC.t;LC.beat=left<1.6?.28:.55;tone(72,0,.12,'sine',.28);tone(58,.13,.12,'sine',.2)}if(LC.t>=LC.dur)lcEnd()}
 function lcK(){if(LC.on){const t=LC.t;return t<.35?1-.86*(t/.35):.14}if(LC.out>0)return .14+.86*(1-LC.out/.45);return 1}
-let HS=0;const _slowK0=slowK;slowK=function(){return Math.min(_slowK0(),lcK(),HS>0?.04:1)};
+let HS=0;const _slowK0=slowK;slowK=function(){return Math.min(_slowK0(),lcK())};
 function lcDraw(){if(screen!=='play'||demo||(!LC.on&&LC.flash<=0))return;ctx.setTransform(dpr,0,0,dpr,0,0);
  if(LC.on){const t=LC.t,a=Math.min(1,t*4),pu=.5+.5*Math.sin(clock*9);
   // red vignette
