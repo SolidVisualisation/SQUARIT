@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="squarit-build" content="202612051853"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><meta name="squarit-build" content="202612052017"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>[hidden]{display:none!important}html,body{margin:0}</style>
-<meta name="squarit-build" content="202612051853">
+<meta name="squarit-build" content="202612052017">
 <meta name="robots" content="noindex,nofollow">
 <style>html.gated body>*:not(#gate){visibility:hidden!important}#gate{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#241a55,#08081a 70%);font-family:Rajdhani,"Exo 2","Trebuchet MS",sans-serif;color:#fff;padding:16px}
 #gate form{box-sizing:border-box;width:min(360px,100%);padding:26px 22px;border-radius:20px;background:rgba(20,18,48,.95);border:1px solid rgba(255,210,77,.5);box-shadow:0 12px 40px rgba(0,0,0,.6);text-align:center}
@@ -2491,7 +2491,7 @@ setTimeout(()=>{for(const id in ACHS)achSteam(id)},1500);
 // ---- hooks
 const AT={rotT:-99,rots:[],lcT:0,wasOver:false,ff:0,bt:false};
 const raceRun=()=>screen==='play'&&!classic&&!lab&&!BT.on&&!demo&&!DAILY;
-{const c0=clearSq;window.clearSq=function(f){const r=c0.apply(this,arguments);if(achLive()&&!lab){achUnlock('FIRST_SQUARE');if(combo>=2)achUnlock('FIRST_COMBO');if(combo>=4){achUnlock('COMBO_4');achAdd('COMBO_KING')}if(combo>=6)achUnlock('COMBO_6');if(clock-AT.rotT<2.5&&!BT.on)achUnlock('ROTATE_WIN')}return r}}
+{const c0=clearSq;window.clearSq=function(f){const pre=(combo>0&&clock-lastClear<COMBO_WIN)?combo+1:1,got=Math.min(6,pre+((f&&f.n)||1)-1);const r=c0.apply(this,arguments);if(achLive()&&!lab){achUnlock('FIRST_SQUARE');if(got>=2)achUnlock('FIRST_COMBO');if(got>=4){achUnlock('COMBO_4');achAdd('COMBO_KING')}if(got>=6)achUnlock('COMBO_6');if(clock-AT.rotT<2.5&&!BT.on)achUnlock('ROTATE_WIN')}return r}}
 {const f0=finishRot;window.finishRot=function(){const q=((rotQ%4)+4)%4;const r=f0.apply(this,arguments);if(q&&!demo&&!BT.on&&screen==='play'){AT.rotT=clock;AT.rots.push(clock);AT.rots=AT.rots.filter(t=>clock-t<5);if(AT.rots.length>=8)achUnlock('SECRET_DIZZY')}return r}}
 {const s0=swap;window.swap=function(r,c,dr,dc){const before=G[r]&&G[r][c];const res=s0.apply(this,arguments);if(dr&&dc&&before&&G[r][c]!==before&&achLive())achAdd('DIAGONAL_10');return res}}
 {const f0=freeCrit;window.freeCrit=function(m){const cat=m&&m.cr&&m.cr.k!=='hog';const r=f0.apply(this,arguments);if(cat&&!BT.on)achAdd('CAT_25');return r}}
