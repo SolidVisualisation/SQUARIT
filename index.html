@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="squarit-build" content="202612060945"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><meta name="squarit-build" content="202612061003"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>[hidden]{display:none!important}html,body{margin:0}</style>
-<meta name="squarit-build" content="202612060945">
+<meta name="squarit-build" content="202612061003">
 <meta name="robots" content="noindex,nofollow">
 <style>html.gated body>*:not(#gate){visibility:hidden!important}#gate{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#241a55,#08081a 70%);font-family:Rajdhani,"Exo 2","Trebuchet MS",sans-serif;color:#fff;padding:16px}
 #gate form{box-sizing:border-box;width:min(360px,100%);padding:26px 22px;border-radius:20px;background:rgba(20,18,48,.95);border:1px solid rgba(255,210,77,.5);box-shadow:0 12px 40px rgba(0,0,0,.6);text-align:center}
@@ -2579,18 +2579,22 @@ $('statB').addEventListener('click',()=>setTimeout(()=>{if(stDirty)stSave();stRe
 function cardDraw(){const c=$('cardCv'),g=c.getContext('2d'),Wc=1080,Hc=1350;g.setTransform(1,0,0,1,0,0);
  const bg=g.createLinearGradient(0,0,0,Hc);bg.addColorStop(0,'#241a55');bg.addColorStop(.55,'#120f30');bg.addColorStop(1,'#08081a');g.fillStyle=bg;g.fillRect(0,0,Wc,Hc);
  const rnd=mulberry(Math.floor(score)+7);g.globalAlpha=.16;for(let i=0;i<16;i++){const sp=spr[Math.floor(rnd()*Math.min(K||4,spr.length))];if(!sp)continue;const z=110+rnd()*170;g.save();g.translate(rnd()*Wc,rnd()*Hc);g.rotate(rnd()*6.28);g.drawImage(sp,-z/2,-z/2,z,z);g.restore()}g.globalAlpha=1;
- const gl=g.createRadialGradient(Wc/2,640,40,Wc/2,640,560);gl.addColorStop(0,'rgba(255,210,77,.22)');gl.addColorStop(1,'rgba(255,210,77,0)');g.fillStyle=gl;g.fillRect(0,0,Wc,Hc);
+ const gl=g.createRadialGradient(Wc/2,600,40,Wc/2,600,560);gl.addColorStop(0,'rgba(255,210,77,.22)');gl.addColorStop(1,'rgba(255,210,77,0)');g.fillStyle=gl;g.fillRect(0,0,Wc,Hc);
  g.strokeStyle='rgba(255,210,77,.55)';g.lineWidth=6;g.beginPath();g.roundRect?g.roundRect(24,24,Wc-48,Hc-48,46):g.rect(24,24,Wc-48,Hc-48);g.stroke();
  const logo=[...document.images].find(i=>i.naturalWidth>=900&&/^data:image\/webp/.test(i.src));if(logo&&logo.complete){const lw=660,lh=lw*logo.naturalHeight/logo.naturalWidth;g.drawImage(logo,(Wc-lw)/2,86,lw,lh)}else{g.fillStyle='#fff';g.font='900 120px Orbitron,"Exo 2",Rajdhani,sans-serif';g.textAlign='center';g.fillText('SQUARIT',Wc/2,230)}
  const disp='Orbitron,"Exo 2",Rajdhani,"Trebuchet MS",sans-serif',body='Rajdhani,"Exo 2","Trebuchet MS",sans-serif';g.textAlign='center';
- const mode=(DAILY?tr('dailyT')+' · '+dvName(DAYV()):tr('raceT')+' · '+tr(hintsOn?'withH':'noH'))+' · '+dayLabel();g.font='800 40px '+body;g.fillStyle='#ffd24d';g.fillText(mode.toUpperCase(),Wc/2,520);
+
  let fs=230;const st=Number(score).toLocaleString();g.font='900 '+fs+'px '+disp;while(g.measureText(st).width>Wc-140&&fs>80){fs-=10;g.font='900 '+fs+'px '+disp}
- g.save();g.shadowColor='#ffb020';g.shadowBlur=40;const sg=g.createLinearGradient(0,560,0,780);sg.addColorStop(0,'#fff6c8');sg.addColorStop(1,'#ffc23a');g.fillStyle=sg;g.fillText(st,Wc/2,760);g.restore();
+ g.save();g.shadowColor='#ffb020';g.shadowBlur=40;const sg=g.createLinearGradient(0,490,0,710);sg.addColorStop(0,'#fff6c8');sg.addColorStop(1,'#ffc23a');g.fillStyle=sg;g.fillText(st,Wc/2,690);g.restore();
+ const CDC={0:['#ffb05a','255,150,60'],1:['#8fdcff','120,210,255'],2:['#b9d84a','170,210,60'],3:['#9fe0ff','140,215,255'],4:['#d4ff6a','200,255,100'],5:['#ffa056','255,140,60'],6:['#ffd24a','255,210,70'],7:['#7dffb0','110,255,160'],8:['#ffb070','255,170,90']},cIsD=!!DAILY,cCol=cIsD?(CDC[DAYV()]||CDC[0]):['#ffd24d','255,210,77'],cLbl=((cIsD?tr('dailyT'):tr('raceT'))+' · '+dayLabel()).toUpperCase(),cNm=(cIsD?dvName(DAYV()):tr(hintsOn?'withH':'noH')).toUpperCase();
+ g.save();g.textAlign='center';g.fillStyle=cCol[0];g.font='800 34px '+disp;try{g.letterSpacing='5px'}catch(e){}g.fillText(cLbl,Wc/2,784);try{g.letterSpacing='2px'}catch(e){}
+ let nf=76;g.font='900 '+nf+'px '+disp;while(g.measureText(cNm).width>Wc-200&&nf>34){nf-=4;g.font='900 '+nf+'px '+disp}
+ g.shadowColor='rgba('+cCol[1]+',.85)';g.shadowBlur=26;g.fillStyle='#fff';g.fillText(cNm,Wc/2,784+20+Math.round(nf*.78));g.restore();
  let rk=0;if(DAILY&&(typeof DVF==='undefined'||DVF===null)){const L=(boards[DK()]||[]).filter(x=>x.id!=='me');if(L.length)rk=1+L.filter(x=>x.score>score).length}
- if(rk){const t=JT('rank').replace('{0}',rk);g.font='800 46px '+body;const w=g.measureText(t).width+70;g.fillStyle='rgba(255,210,77,.16)';g.strokeStyle='rgba(255,210,77,.75)';g.lineWidth=3;g.beginPath();g.roundRect?g.roundRect(Wc/2-w/2,800,w,74,37):g.rect(Wc/2-w/2,800,w,74);g.fill();g.stroke();g.fillStyle='#ffd24d';g.fillText(t,Wc/2,853)}
- const tiles=[[fmtT(elapsed),JT('time')],[RUN.best?'×'+RUN.best:'–',JT('combo')],[String(RUN.sq),JT('squares')]],tw=300,gap=24,x0=(Wc-3*tw-2*gap)/2,ty=920;
+ if(rk){const t=JT('rank').replace('{0}',rk);g.font='800 46px '+body;const w=g.measureText(t).width+70;g.fillStyle='rgba(255,210,77,.16)';g.strokeStyle='rgba(255,210,77,.75)';g.lineWidth=3;g.beginPath();g.roundRect?g.roundRect(Wc/2-w/2,892,w,74,37):g.rect(Wc/2-w/2,892,w,74);g.fill();g.stroke();g.fillStyle='#ffd24d';g.fillText(t,Wc/2,945)}
+ const tiles=[[fmtT(elapsed),JT('time')],[RUN.best?'×'+RUN.best:'–',JT('combo')],[String(RUN.sq),JT('squares')]],tw=300,gap=24,x0=(Wc-3*tw-2*gap)/2,oy=rk?0:-50,ty=1005+oy;
  tiles.forEach(([v,l],i)=>{const x=x0+i*(tw+gap);g.fillStyle='rgba(255,255,255,.06)';g.strokeStyle='rgba(255,255,255,.14)';g.lineWidth=2;g.beginPath();g.roundRect?g.roundRect(x,ty,tw,170,28):g.rect(x,ty,tw,170);g.fill();g.stroke();g.fillStyle='#fff';g.font='900 62px '+disp;g.fillText(v,x+tw/2,ty+92);g.fillStyle='#a8a8d8';g.font='800 28px '+body;g.fillText(l,x+tw/2,ty+140)});
- g.fillStyle='#fff';g.font='800 50px '+body;g.fillText(JT('play'),Wc/2,1190);g.fillStyle='#9a9acc';g.font='700 34px '+body;g.fillText('SANMARCO GAMES',Wc/2,1250)}
+ g.fillStyle='#fff';g.font='800 50px '+body;g.fillText(JT('play'),Wc/2,1242+oy);g.fillStyle='#9a9acc';g.font='700 34px '+body;g.fillText('SANMARCO GAMES',Wc/2,1296+oy)}
 function cardOpen(){$('mCardT').textContent=JT('card');$('cardSave').textContent=JT('save');$('cardShare').textContent=JT('share');try{cardDraw()}catch(e){}openModal('mCard');
  const sh=$('cardShare');sh.hidden=true;try{$('cardCv').toBlob(b=>{if(!b)return;const f=new File([b],'squarit-score.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){sh.hidden=false;sh.onclick=()=>navigator.share({files:[f],title:'SQUARIT'}).catch(()=>{})}},'image/png')}catch(e){}}
 $('ovCard').onclick=cardOpen;try{document.body.appendChild($('mCard'))}catch(e){}
