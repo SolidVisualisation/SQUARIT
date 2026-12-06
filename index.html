@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="squarit-build" content="202612061029"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><meta name="squarit-build" content="202612061049"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>[hidden]{display:none!important}html,body{margin:0}</style>
-<meta name="squarit-build" content="202612061029">
+<meta name="squarit-build" content="202612061049">
 <meta name="robots" content="noindex,nofollow">
 <style>html.gated body>*:not(#gate){visibility:hidden!important}#gate{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#241a55,#08081a 70%);font-family:Rajdhani,"Exo 2","Trebuchet MS",sans-serif;color:#fff;padding:16px}
 #gate form{box-sizing:border-box;width:min(360px,100%);padding:26px 22px;border-radius:20px;background:rgba(20,18,48,.95);border:1px solid rgba(255,210,77,.5);box-shadow:0 12px 40px rgba(0,0,0,.6);text-align:center}
@@ -1228,8 +1228,8 @@ const cleanIni=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9_-]/g,'').slice(0
 // basic name filter (8 languages): blocks the worst words, also with 0/1/3/4/5/7 used as letters; the stats page Ban button handles the rest
 const BADW=['FUCK','SHIT','CUNT','NIGG','NIGA','FAGG','BITCH','WHORE','SLUT','RAPE','NAZI','HITLER','PORN','PENIS','VAGIN','PUSSY','COCK','DICKH','WANK','TWAT','ASSHOL','RETARD','PUTE','PUTA','PUTO','SALOP','CONNAR','ENCUL','MERDE','NIQUE','FITTA','KUKEN','HORA','JAVLA','MIERD','POLLA','CONO','MARICO','PENDEJ','PIZDA','PULA','MUIE','CURVA','FUTU','HUYL','XUY','HUJ','BLYAT','SUKA','PIDOR','CHUT','MADARCH','BHENCH','GAAND','RANDI','KKK','ISIS','HEIL','SIEG','FICK','HURE','ARSCH','FOTZE','SCHLAMP','KANKER','KUTJ'],BADX=['ASS','SEX','DICK','FAG','KUK','CUL','CON','TIT','POO','PEE','GAY','JEW'];
 function badName(v){const n=String(v||'').toUpperCase().replace(/[_-]/g,'').replace(/0/g,'O').replace(/1/g,'I').replace(/3/g,'E').replace(/4/g,'A').replace(/5/g,'S').replace(/7/g,'T').replace(/8/g,'B');return BADW.some(w=>n.includes(w))||BADX.includes(n)}
-// one entry per set of initials, so JM and JM1 on the same device both stay on the board. Only a higher score replaces an entry.
-async function postScore(v,final,k){if(SBON){const body={p_mode:k,p_initials:v,p_score:final,p_dur:Math.round(elapsed||0),p_drops:drops||0,p_pid:(typeof AN==='object'&&AN.pid)||''};let r=null;if(/^d\d{8}$/.test(k)&&typeof DT!=='undefined'&&DT.length){r=await fetch(SB.url+'/rest/v1/rpc/submit_score3',{method:'POST',headers:sbH(),body:JSON.stringify(Object.assign({p_trace:DT.concat([final]).slice(-500)},body))});if(r.status===404)r=null}if(!r)r=await fetch(SB.url+'/rest/v1/rpc/submit_score2',{method:'POST',headers:sbH(),body:JSON.stringify(body)});
+// each device keeps its 3 best games per board (one row per game, identified by p_run); the 4th replaces the lowest only if higher
+async function postScore(v,final,k){if(SBON){const body={p_mode:k,p_initials:v,p_score:final,p_dur:Math.round(elapsed||0),p_drops:drops||0,p_pid:(typeof AN==='object'&&AN.pid)||'',p_run:window.RUNID||null};let r=null;if(/^d\d{8}$/.test(k)&&typeof DT!=='undefined'&&DT.length){r=await fetch(SB.url+'/rest/v1/rpc/submit_score3',{method:'POST',headers:sbH(),body:JSON.stringify(Object.assign({p_trace:DT.concat([final]).slice(-500)},body))});if(r.status===404)r=null}if(!r)r=await fetch(SB.url+'/rest/v1/rpc/submit_score2',{method:'POST',headers:sbH(),body:JSON.stringify(body)});
  if(r.status===404)r=await fetch(SB.url+'/rest/v1/rpc/submit_score',{method:'POST',headers:sbH(),body:JSON.stringify({p_mode:k,p_initials:v,p_score:final})});
  if(!r.ok)throw new Error('sb '+r.status);const old=Number(await r.json());if(old===-2){const e=new Error('rejected');e.code='rejected';throw e}sbLoad().catch(()=>{});return{ok:final>old,old}}
  const ref=DBH.collection(PATH[k]).doc(UID),cur=await ref.get(),d=cur.exists?(cur.data()||{}):{};
@@ -2922,7 +2922,9 @@ function eqDraw(){if(!DAILY||DAYV()!=8)return;ctx.save();ctx.globalCompositeOper
 {const s0=startDaily;window.startDaily=function(){s0();eqReset()}}
 
 // day key: freeze it at the start of every run; refresh the menu's Daily card when a new day begins
-{const r0=restart;restart=function(){DKF=DKnow();return r0.apply(this,arguments)}}
+// one id per game: saving the same game twice (leave early, then game over) updates one leaderboard row instead of using up the 3 slots
+window.RUNID=Array.from({length:14},()=>(Math.random()*36|0).toString(36)).join('');
+{const r0=restart;restart=function(){DKF=DKnow();window.RUNID=Array.from({length:14},()=>(Math.random()*36|0).toString(36)).join('');return r0.apply(this,arguments)}}
 {let last=DKnow();setInterval(()=>{const k=DKnow();if(k===last)return;last=k;if(screen==='menu'){try{dailyInfo()}catch(e){}try{if(typeof loadDay==='function')loadDay(k)}catch(e){}}},20000)}
 
 // ---- "Professor watches you": while the player plays RACE / CHILL / Daily, the Professor comments with gentle sarcasm (bubble + optional speech)
