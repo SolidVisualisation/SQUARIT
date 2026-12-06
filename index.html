@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="squarit-build" content="202612052322"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><meta name="squarit-build" content="202612060917"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>[hidden]{display:none!important}html,body{margin:0}</style>
-<meta name="squarit-build" content="202612052322">
+<meta name="squarit-build" content="202612060917">
 <meta name="robots" content="noindex,nofollow">
 <style>html.gated body>*:not(#gate){visibility:hidden!important}#gate{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#241a55,#08081a 70%);font-family:Rajdhani,"Exo 2","Trebuchet MS",sans-serif;color:#fff;padding:16px}
 #gate form{box-sizing:border-box;width:min(360px,100%);padding:26px 22px;border-radius:20px;background:rgba(20,18,48,.95);border:1px solid rgba(255,210,77,.5);box-shadow:0 12px 40px rgba(0,0,0,.6);text-align:center}
@@ -224,7 +224,7 @@ html.nocur,html.nocur *{cursor:none!important}
 .dailyb[data-v="1"]{--dc:#8fdcff;--dg:rgba(120,210,255,.85);--di:rgba(130,210,255,.18);border-color:rgba(143,220,255,.7);background:radial-gradient(circle at 18% 30%,rgba(255,255,255,.18) 0 1.5px,transparent 2px) 0 0/22px 22px,radial-gradient(circle at 70% 70%,rgba(255,255,255,.12) 0 1px,transparent 1.5px) 0 0/17px 17px,linear-gradient(100deg,rgba(110,200,255,.26),rgba(200,240,255,.07) 60%,rgba(18,18,42,.6))}
 .dailyb[data-v="2"]{--dc:#b9d84a;--dg:rgba(170,210,60,.75);--di:rgba(120,160,40,.22);border-color:rgba(170,210,60,.6);background:radial-gradient(circle at 30% 40%,rgba(160,190,50,.22) 0 2.5px,transparent 3px) 0 0/26px 21px,linear-gradient(100deg,rgba(110,150,40,.24),rgba(70,25,80,.28) 60%,rgba(18,18,42,.6))}
 .dailyb[data-v="3"]{--dc:#9fe0ff;--dg:rgba(140,215,255,.8);--di:rgba(255,255,255,.14);border-color:rgba(159,224,255,.7);background:radial-gradient(ellipse at 85% 120%,rgba(235,248,255,.16),transparent 55%),linear-gradient(100deg,rgba(70,160,255,.26),rgba(220,245,255,.08) 60%,rgba(18,18,42,.6))}
-.dailyb .dlT{color:var(--dc);opacity:.9;font-size:.78em;display:flex;align-items:center;gap:6px}.dailyb .dlT .tI{width:22px;height:22px;flex:none;display:grid;place-items:center}.dailyb .dlT .tI svg{width:22px;height:22px;overflow:visible;display:block}@media (prefers-reduced-motion:no-preference){.dailyb .dlT .tI svg{animation:dIcoBob 2.4s ease-in-out infinite;animation-delay:-.8s}}.dailyb .dl1{color:var(--dc)}.dailyb .dl3{color:var(--dc)}.dailyb:hover{border-color:var(--dc)}
+.dailyb .dlT{color:var(--dc);opacity:.9;font-size:.78em;display:flex;align-items:center;gap:6px}.dailyb .dlT .tI{width:20px;height:20px;flex:none;display:grid;place-items:center}.dailyb .dlT .tI svg{width:20px;height:20px;overflow:visible;display:block}@media (prefers-reduced-motion:no-preference){.dailyb .dlT .tI svg{animation:dIcoBob 2.4s ease-in-out infinite;animation-delay:-.8s}}.dailyb .dl1{color:var(--dc)}.dailyb .dl3{color:var(--dc)}.dailyb:hover{border-color:var(--dc)}
 @media (max-width:520px){.dailyb{gap:0 9px;padding:5px 9px}.dailyb .dIco{width:36px;height:36px;border-radius:10px}.dailyb .dIco svg{width:31px;height:31px}.dailyb .dName{font-size:.95rem}.dailyb .dNew{position:absolute;left:4px;top:3px;font-size:0;width:13px;height:13px;padding:0;border:2px solid #14101f}.dailyb .dl1{font-size:.64rem;letter-spacing:.08em}.dailyb .dl2{display:none}}
 @media (max-height:760px){.dailyb .dIco{width:40px;height:40px}.dailyb .dIco svg{width:34px;height:34px}.dailyb .dName{font-size:1rem}}
 @media (max-height:600px){.dailyb .dl1{display:none}.dailyb .dIco{width:30px;height:30px;border-radius:9px}.dailyb .dIco svg{width:26px;height:26px}.dailyb .dName{font-size:.9rem}}
@@ -274,7 +274,7 @@ html.nocur,html.nocur *{cursor:none!important}
 <ol class="lb" id="lbList"></ol>
 <button class="play" id="playRace" data-i="playRace">PLAY RACE</button>
 </section>
-<button class="dailyb" id="dailyB" type="button" data-v="0"><span class="dIco" id="dailyIco" aria-hidden="true"></span><span class="dTxt"><span class="dl1"><span data-i="dailyT">DAILY CHALLENGE</span><small id="dailyD"></small></span><span class="dName" id="dailyName"></span><span class="dl2" id="dailyInfo"></span><span class="dl2 dlT" id="dailyTmr"></span></span><span class="dStreak" id="dailyStreak" hidden></span><span class="dNew" id="dailyNew" data-i="dNew" hidden>NEW</span><span class="dl3" aria-hidden="true">▶</span></button>
+<button class="dailyb" id="dailyB" type="button" data-v="0"><span class="dIco" id="dailyIco" aria-hidden="true"></span><span class="dTxt"><span class="dl1"><span data-i="dailyT">DAILY CHALLENGE</span><small id="dailyD"></small></span><span class="dName" id="dailyName"></span><span class="dl2" id="dailyInfo"></span><span class="dl2 dlT" id="dailyTmr"></span></span><span class="dStreak" id="dailyStreak" hidden></span><span class="dNew" id="dailyNew" data-i="dNew" hidden>NEW</span></button>
 <div class="crow c3"><section class="card chl">
 <div class="chd"><h2 data-i="chillT">CHILL</h2><span class="best" id="chillBest"></span></div>
 <button class="play chill" id="playChill" data-i="play1">PLAY</button>
@@ -2088,7 +2088,7 @@ if($('stOn')){$('stOn').onclick=()=>setStats(true);$('stOff').onclick=()=>setSta
 
 // ---- DAILY VARIANTS: the challenge rotates every day (same for everyone): 0 classic, 1 Hailstorm, 2 Rat Plague, 3 Penguin Jump (order from 29 Nov: Rat, Classic, Hail, Penguin). Secret key V (on the menu) cycles it for testing.
 let DVF=(()=>{try{const v=new URLSearchParams(location.search).get('daily');return DEVSW&&v!==null&&/^[0-8]$/.test(v)?+v:null}catch(e){return null}})();const dvDay=()=>{const k=DK();return Math.floor(Date.UTC(+k.slice(1,5),+k.slice(5,7)-1,+k.slice(7,9))/864e5)};
-const DV_ORDER=[2,4,1,8,3,5,6,7],dvOf=n=>DV_ORDER[((n-20786)%DV_ORDER.length+DV_ORDER.length)%DV_ORDER.length];const DAYV=()=>DVF!==null?DVF:dvOf(dvDay());const dvName=v=>tr('dvN'+v);const tmrText=()=>{try{return tr('dTmr',dvName(dvOf(dvDay()+1)))}catch(e){return''}};function tmrShow(){const el=$('dailyTmr');if(!el)return;try{const v=dvOf(dvDay()+1);el.textContent='';const i=document.createElement('span');i.className='tI';i.innerHTML=DICO[v]||DICO[0];const t=document.createElement('span');t.textContent=tmrText();el.append(i,t);el.dataset.v=v}catch(e){}}
+const DV_ORDER=[2,4,1,8,3,5,6,7],dvOf=n=>DV_ORDER[((n-20786)%DV_ORDER.length+DV_ORDER.length)%DV_ORDER.length];const DAYV=()=>DVF!==null?DVF:dvOf(dvDay());const dvName=v=>tr('dvN'+v);const tmrText=()=>{try{return tr('dTmr',dvName(dvOf(dvDay()+1)))}catch(e){return''}};function tmrShow(){const el=$('dailyTmr');if(!el)return;try{const v=dvOf(dvDay()+1);el.textContent='';const i=document.createElement('span');i.className='tI';i.innerHTML=DICO[v]||DICO[0];const t=document.createElement('span');t.textContent=tmrText();el.append(t,i);el.dataset.v=v}catch(e){}}
 let RR=Math.random,rainT=0,rainN=0,ratT=0,ratTip=false;
 function dvReset(){RR=mulberry(seedOf('rain-'+DK()));rainT=DAYV()==1?6:0;rainN=0;ratT=DAYV()==2?7:0;ratTip=false}
 // stones rain into a column (same column order for everyone), sparse at first, hard by minute 4-5
