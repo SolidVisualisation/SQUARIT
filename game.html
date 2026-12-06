@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="squarit-build" content="202612061443"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><meta name="squarit-build" content="202612061447"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>[hidden]{display:none!important}html,body{margin:0}</style>
-<meta name="squarit-build" content="202612061443">
+<meta name="squarit-build" content="202612061447">
 <meta name="robots" content="noindex,nofollow">
 <style>html.gated body>*:not(#gate){visibility:hidden!important}#gate{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#241a55,#08081a 70%);font-family:Rajdhani,"Exo 2","Trebuchet MS",sans-serif;color:#fff;padding:16px}
 #gate form{box-sizing:border-box;width:min(360px,100%);padding:26px 22px;border-radius:20px;background:rgba(20,18,48,.95);border:1px solid rgba(255,210,77,.5);box-shadow:0 12px 40px rgba(0,0,0,.6);text-align:center}
@@ -2206,7 +2206,7 @@ const DICO=['<svg viewBox="0 0 48 48"><rect x="7" y="10" width="34" height="31" 
 {const s0=startDaily;window.startDaily=function(){if(DVF===null)ls.set('sqx_dplay',DK());s0();dvReset();msg=tr('dailyGo',dayLabel())+' · '+dvName(DAYV());msgT=3.5}}
 {const p0=postScore;window.postScore=function(v,f,k){if(DVF!==null&&/^d\d{8}$/.test(k||''))return Promise.resolve({ok:false,old:0,test:true});return p0(v,f,k)}}
 const DVON=(()=>{try{if(/[?&#]dv(=1)?(&|$)/.test(location.search+location.hash))localStorage.setItem('sqx_dv','1');if(/[?&#]dv=0(&|$)/.test(location.search+location.hash))localStorage.removeItem('sqx_dv');return DEVSW||localStorage.getItem('sqx_dv')==='1'}catch(e){return DEVSW}})();
-addEventListener('keydown',e=>{if(!DVON||e.code!=='KeyV'||e.repeat||e.ctrlKey||e.metaKey||e.altKey||screen!=='menu')return;const a=document.activeElement;if(a&&(a.tagName==='INPUT'&&a.type!=='range'||a.tagName==='TEXTAREA'))return;if(typeof kCap!=='undefined'&&kCap)return;DVF=(DAYV()+(e.shiftKey?8:1))%9;try{dailyInfo()}catch(_){}xToast('Daily test: '+dvName(DVF)+' (scores not saved)')});
+addEventListener('keydown',e=>{if(!DVON||e.code!=='KeyV'||e.repeat||e.ctrlKey||e.metaKey||e.altKey||screen!=='menu')return;const a=document.activeElement;if(a&&(a.tagName==='INPUT'&&a.type!=='range'||a.tagName==='TEXTAREA'))return;if(typeof kCap!=='undefined'&&kCap)return;DVF=DV_ORDER[(Math.max(0,DV_ORDER.indexOf(DAYV()))+(e.shiftKey?DV_ORDER.length-1:1))%DV_ORDER.length];try{dailyInfo()}catch(_){}xToast('Daily test: '+dvName(DVF)+' (scores not saved)')});
 try{dailyInfo()}catch(e){}
 
 // ---- PENGUIN JUMP (daily variant 3): a penguin drops onto the left column and hops right along the tops of the stacks.
